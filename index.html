@@ -136,6 +136,8 @@ aside{position:sticky;top:18px}
 .name,.rowtitle{font-weight:630;text-align:left;font-size:15px}
 .badge{font:650 11px/18px Arial,"Noto Sans SC",sans-serif;color:var(--fg);background:var(--tone);padding:0 6px;border-radius:5px;white-space:nowrap}
 .sub{font-size:13px;color:var(--sub);margin-top:5px}
+.row-diag{margin-top:9px;padding:6px;border-radius:10px;background:var(--nav);border:1px solid var(--edge);width:fit-content;max-width:100%}
+.row-diag .diag-svg{width:176px;max-width:100%;height:auto;display:block}
 .expr,.expr button[data-form],.eq{display:block;text-align:left;min-width:0;width:100%;font-size:16.5px}
 .eq+.eq{margin-top:7px}
 .katex{white-space:nowrap;display:inline-block}
@@ -327,6 +329,8 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .rows,.cardlist{display:flex;flex-direction:column;gap:11px}
  .row,.row:first-child,.row:last-child{gap:10px;padding:15px 15px 13px;border-radius:14px}
  .identity{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding-right:68px;row-gap:3px}
+ .row-diag{width:100%;display:flex;justify-content:center;padding:8px}
+ .row-diag .diag-svg{width:230px;max-height:145px}
  .sub{margin:0;font-size:12px}
  .rowtitle{gap:6px}
  .name{font-size:15px}
@@ -4461,7 +4465,8 @@ function renderNav(){
 }
 function tableRow([id,title,sub,f,note,tag]){
  const color=({CS:'blue',CG:'violet',CD:'teal',CAS:'orange',差分:'pink'})[tag]||'cyan';
- return '<article class="row" data-detail="'+id+'"><div class="identity"><div class="rowtitle"><button class="name" data-detail="'+id+'">'+title+'</button><span class="badge '+color+'">'+tag+'</span></div><div class="sub">'+rich(sub)+'</div></div><div class="expr">'+
+ const diag=circuitDiagrams.get(id);
+ return '<article class="row" data-detail="'+id+'"><div class="identity"><div class="rowtitle"><button class="name" data-detail="'+id+'">'+title+'</button><span class="badge '+color+'">'+tag+'</span></div><div class="sub">'+rich(sub)+'</div>'+(diag?'<div class="row-diag">'+diag.svg+'</div>':'')+'</div><div class="expr">'+
  (hide&&!revealed.has(id)?'<button data-reveal="'+id+'" class="covered">'+icon('eye',16)+'查看公式</button>':'<button data-form="'+id+'" title="'+(hide?'重新遮住':'查看完整卡片')+'">'+formula(f)+'</button>')+
  '</div><div class="condition">'+rich(note)+'</div><div class="actions"><button data-pin="'+id+'" class="icon pin '+(pin===id?'pinned':'')+'" title="固定公式对照" aria-label="固定公式对照">'+icon('pin',17)+'</button>'+star(id)+'</div></article>'
 }
