@@ -173,10 +173,10 @@ aside{position:sticky;top:18px}
 .card{padding:18px 23px;display:flex;flex-direction:column}
 .card-diag{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:10px 10px 8px;border-radius:12px;background:var(--nav);border:1px solid var(--edge);color:var(--ink);transition:border-color .15s,background .15s}
 .card-diag:hover{border-color:var(--blue);background:var(--soft);color:var(--ink)}
-.card-diag .diag-svg{width:100%;max-width:290px;max-height:165px;height:auto;display:block}
+.card-diag .diag-svg{width:100%;max-width:320px;max-height:220px;height:auto;display:block}
 .diag-cap{font-size:12px;color:var(--muted);font-weight:500}
 .diag-box{margin:0 0 16px;padding:14px 12px 10px;border-radius:14px;background:var(--nav);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
-.diag-box .diag-svg{width:100%;max-width:360px;height:auto;display:block}
+.diag-box .diag-svg{width:100%;max-width:428px;height:auto;display:block}
 .diag-box figcaption{font-size:12.5px;color:var(--muted);font-weight:520}
 body.dark{--d-in:#86a7ff;--d-out:#fbbf24;--d-acc:#2dd4bf}
 .cardtop,.cardbottom,.dialogfoot{justify-content:space-between;gap:8px}
@@ -246,7 +246,10 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .actions .icon{width:40px;height:40px}
  .pin{display:flex}
  .pinned{color:var(--blue);background:var(--soft)}
- .identity{padding-right:67px}
+ .identity{min-width:0}
+ .identity .rowtitle,.identity .sub{padding-right:67px}
+ .row-diag{width:100%;display:flex;justify-content:center;padding:6px}
+ .row-diag .diag-svg{width:100%;max-width:288px;max-height:190px}
  .expr{background:var(--nav);padding:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:63px;flex:1}
  .eq{text-align:center}
  .condition{font-size:14px;line-height:1.6}
@@ -329,8 +332,9 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .rows,.cardlist{display:flex;flex-direction:column;gap:11px}
  .row,.row:first-child,.row:last-child{gap:10px;padding:15px 15px 13px;border-radius:14px}
  .identity{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding-right:68px;row-gap:3px}
- .row-diag{width:100%;display:flex;justify-content:center;padding:8px}
- .row-diag .diag-svg{width:230px;max-height:145px}
+ .identity .rowtitle,.identity .sub{padding-right:0}
+ .identity .row-diag{flex:0 0 calc(100% + 68px);max-width:none;margin-right:-68px}
+ .diag-box{padding:8px 3px}
  .sub{margin:0;font-size:12px}
  .rowtitle{gap:6px}
  .name{font-size:15px}
@@ -2810,7 +2814,7 @@ const cards = [
       "真题2-10"
     ],
     "q": "源跟随器为什么可以作为电压缓冲器？",
-    "a": "输入电阻高，输出电阻低，电压增益接近1。 条件：饱和区，中频小信号模型。"
+    "a": "输入电阻高，输出电阻低。负载较轻且体效应较弱时，电压增益可接近 1。 条件：饱和区，中频小信号模型。"
   },
   {
     "id": 10,
@@ -3310,7 +3314,7 @@ const cards = [
       "真题2-21"
     ],
     "q": "按题设小信号模型，两只 NMOS 上下堆叠，栅极都接输入，下管 M1 源极接地，上管M2 漏极接电源，中间节点输出。$\\gamma=0$，求增益。",
-    "a": "按题设两管均饱和列式，$A_v=\\dfrac{g_{m2}-g_{m1}}{g_{m2}+1/r_{o1}+1/r_{o2}}$。上管同相、下管反相。实际偏置还需核验能否同时饱和。"
+    "a": "按题设两管均饱和列式，$A_v=\\dfrac{g_{m2}-g_{m1}}{g_{m2}+1/r_{o1}+1/r_{o2}}$。上管同相、下管反相。实际偏置还需满足 M1 饱和的 $V_{out}\\ge V_{in}-V_{TH1}$ 和 M2 强反型导通的 $V_{out}<V_{in}-V_{TH2}$。两管阈值相同时，这两个条件无法同时成立。"
   },
   {
     "id": 60,
@@ -3506,7 +3510,7 @@ const topics = [
  [13,'共栅级','电阻负载','A_v=+(g_m+g_{mb})R_D','$\\lambda=0$，考虑体效应。','CG'],
  [16,'源极负反馈共源级','电阻负载',"A_v=-\\dfrac{g_m R_D}{1+g_mR_S}",'$\\lambda=0$，$\\gamma=0$。','CS'],
  [60,'栅漏反馈共源级','理想电压输入',"A_v=(1/R_F-g_m)(R_D\\parallel r_o\\parallel R_F)",'反馈电阻跨接栅漏，保留 $r_o$。','CS'],
- [59,'双管同栅输入','两管中间节点输出',"A_v=\\dfrac{g_{m2}-g_{m1}}{g_{m2}+1/r_{o1}+1/r_{o2}}",'$\\gamma=0$，按题设两管均饱和。实际偏置需另核验。','变式'],
+ [59,'双管同栅输入','两管中间节点输出',"A_v=\\dfrac{g_{m2}-g_{m1}}{g_{m2}+1/r_{o1}+1/r_{o2}}",'$\\gamma=0$，按题设两管均饱和列式。阈值相同时无法同时强反型饱和。','变式'],
  [42,'对称差分对','固定偏置有源负载',"A_d=-g_{m\\text{输入}}R_{半};R_{半}=r_{o\\text{输入}}\\parallel r_{o\\text{负载}}",'纯差模、双端输出。输入输出都取左减右。','差分'],
  [45,'对称差分对','负载源极串联电阻',"|A_d|=g_{m1}(r_{o1}\\parallel R_{上});R_{上}=r_{o3}+R_1+g_{m3}r_{o3}R_1",'双端输出，$\\gamma=0$。负载管的源极电位会变化。','差分'],
  [46,'对称差分对','两输出间跨接电阻',"|A_d|=g_{m1}[r_{o1}\\parallel r_{o3}\\parallel(R_1/2)]",'纯差模时中点为交流虚地，每侧分一半电阻。','差分'],
@@ -3648,381 +3652,377 @@ function board() {
  </svg>`
 }
 
-/* Razavi-Style Analog IC SVG Circuit Diagrams (100% coverage for cards #1–#75) */
-const circuitDiagrams=(()=>{
- const C='currentColor', IN='var(--d-in,#315cf4)', OUT='var(--d-out,#d97706)', ACC='var(--d-acc,#0d9488)';
+// Geometry uses integer terminals. The two channel pins are 20 units above
+// and below the centre. Reflect the complete symbol, including its source arrow.
+const circuitDiagrams = (() => {
+  const C = 'currentColor';
+  const IN = 'var(--d-in,#2456dc)';
+  const OUT = 'var(--d-out,#b65705)';
+  const ACC = 'var(--d-acc,#087e75)';
+  const muted = 'var(--muted,#63718a)';
+  const specs = {};
+  const map = {};
 
- /* ---- Reusable EE Schematic Primitives ---- */
- const line=(x1,y1,x2,y2,c=C,w=1.8,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
- const dot=(x,y,c=C,r=2.8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
- const openDot=(x,y,c=C)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="var(--panel,#fff)" stroke="${c}" stroke-width="1.8"/>`;
- const txt=(x,y,t,c=C,a='start',sz=11.5,wt=600)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}" font-size="${sz}" font-weight="${wt}" font-family="Inter,Arial,'Noto Sans SC',sans-serif">${t}</text>`;
- const vdd=(x,y,lbl='Vdd')=>line(x-13,y,x+13,y,C,2.2)+txt(x,y-6,lbl,C,'middle',11,650);
- const gnd=(x,y)=>line(x-11,y,x+11,y,C,2)+line(x-7,y+4.5,x+7,y+4.5,C,1.8)+line(x-3,y+9,x+3,y+9,C,1.6);
- const res=(x,y1,y2,lbl='',side='r')=>{
-  const m=(y1+y2)/2, t=m-16, b=m+16;
-  const p=`M${x},${y1} L${x},${t} L${x-6},${t+4} L${x+6},${t+10} L${x-6},${t+16} L${x+6},${t+22} L${x-6},${t+28} L${x},${b} L${x},${y2}`;
-  return `<path d="${p}" fill="none" stroke="${C}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`+
-   (lbl?txt(side==='r'?x+11:x-11,m+4,lbl,C,side==='r'?'start':'end',11.5):'');
- };
- const hRes=(x1,x2,y,lbl='',dy=-10)=>{
-  const m=(x1+x2)/2, l=m-16, r=m+16;
-  const p=`M${x1},${y} L${l},${y} L${l+4},${y-5.5} L${l+10},${y+5.5} L${l+16},${y-5.5} L${l+22},${y+5.5} L${l+28},${y-5.5} L${r},${y} L${x2},${y}`;
-  return `<path d="${p}" fill="none" stroke="${C}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`+
-   (lbl?txt(m,y+dy,lbl,C,'middle',11.5):'');
- };
- const isrc=(x,y,lbl='',dir='down',side='r')=>{
-  const a=dir==='down'
-   ? line(x,y-8,x,y+7,C,1.8)+`<polygon points="${x},${y+10} ${x-3.5},${y+4} ${x+3.5},${y+4}" fill="${C}"/>`
-   : line(x,y+8,x,y-7,C,1.8)+`<polygon points="${x},${y-10} ${x-3.5},${y-4} ${x+3.5},${y-4}" fill="${C}"/>`;
-  return `<circle cx="${x}" cy="${y}" r="14" fill="var(--panel,#fff)" stroke="${C}" stroke-width="1.8"/>`+a+
-   (lbl?txt(side==='r'?x+19:x-19,y+4,lbl,C,side==='r'?'start':'end',11.5):'');
- };
- /* NMOS: drain at (x,y-20), source at (x,y+20), gate at (x-24*f, y) where f=1 (gate left) or f=-1 (gate right) */
- const nmos=(x,y,lbl='',flip=false)=>{
-  const f=flip?-1:1;
-  const gx=x-14*f, cx=x-10*f, gEnd=x-24*f;
-  const arr=flip
-   ? `<polygon points="${x-1},${y+12} ${x-6.5},${y+9} ${x-6.5},${y+15}" fill="${C}"/>`
-   : `<polygon points="${x+1},${y+12} ${x-5.5},${y+9} ${x-5.5},${y+15}" fill="${C}"/>`;
-  return line(gEnd,y,gx,y)+line(gx,y-12,gx,y+12,C,2)+line(cx,y-14,cx,y+14,C,2)+
-   line(cx,y-12,x,y-12)+line(x,y-12,x,y-20)+
-   line(cx,y+12,x,y+12)+line(x,y+12,x,y+20)+arr+
-   (lbl?txt(x+8*f,y+4,lbl,C,flip?'end':'start',11.5,650):'');
- };
- /* PMOS: source at (x,y-20) top, drain at (x,y+20) bottom, gate bubble at (x-17*f,y), gate lead to (x-24*f,y) */
- const pmos=(x,y,lbl='',flip=false)=>{
-  const f=flip?-1:1;
-  const gx=x-14*f, cx=x-10*f, bx=x-17.5*f, gEnd=x-26*f;
-  const arr=flip
-   ? `<polygon points="${cx+1},${y-12} ${cx+6.5},${y-15} ${cx+6.5},${y-9}" fill="${C}"/>`
-   : `<polygon points="${cx-1},${y-12} ${cx+5.5},${y-15} ${cx+5.5},${y-9}" fill="${C}"/>`;
-  return line(gEnd,y,bx-3*f,y)+`<circle cx="${bx}" cy="${y}" r="3.2" fill="var(--panel,#fff)" stroke="${C}" stroke-width="1.6"/>`+
-   line(gx,y-12,gx,y+12,C,2)+line(cx,y-14,cx,y+14,C,2)+
-   line(cx,y-12,x,y-12)+line(x,y-12,x,y-20)+
-   line(cx,y+12,x,y+12)+line(x,y+12,x,y+20)+arr+
-   (lbl?txt(x+8*f,y+4,lbl,C,flip?'end':'start',11.5,650):'');
- };
- const rArrow=(x1,y1,x2,y2,lbl,lx,ly,a='start')=>{
-  const ang=Math.atan2(y2-y1,x2-x1), hl=6;
-  const p1=`${x2-hl*Math.cos(ang-0.45)},${y2-hl*Math.sin(ang-0.45)}`;
-  const p2=`${x2-hl*Math.cos(ang+0.45)},${y2-hl*Math.sin(ang+0.45)}`;
-  return line(x1,y1,x2,y2,ACC,1.6,'3 2.5')+`<polygon points="${x2},${y2} ${p1} ${p2}" fill="${ACC}"/>`+txt(lx,ly,lbl,ACC,a,11,650);
- };
- const wrap=(body,w=320,h=210)=>`<svg class="diag-svg" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${body}</svg>`;
-
- /* ---- 19 Textbook Circuit Topologies ---- */
- const specs={
-  cs_rd:{
-   title:'电阻负载共源级 (CS)',
-   svg:wrap(
-    vdd(160,24)+res(160,24,84,'RD')+
-    line(160,84,160,115)+dot(160,96)+line(160,96,216,96,OUT)+openDot(216,96,OUT)+txt(224,100,'Vout',OUT)+
-    rArrow(208,112,170,100,'Rout',211,116)+
-    nmos(160,135,'M1')+line(160,155,160,180)+gnd(160,180)+
-    line(100,135,136,135,IN)+openDot(100,135,IN)+txt(92,139,'Vin',IN,'end')+
-    txt(160,203,'栅入 · 漏出 · 源极接地','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_is:{
-   title:'理想电流源负载共源级 (CS)',
-   svg:wrap(
-    vdd(160,22)+line(160,22,160,42)+isrc(160,56,'ID','down')+line(160,70,160,115)+
-    dot(160,94)+line(160,94,218,94,OUT)+openDot(218,94,OUT)+txt(226,98,'Vout',OUT)+
-    rArrow(210,110,170,98,'Rout = ro',213,115)+
-    nmos(160,135,'M1')+line(160,155,160,180)+gnd(160,180)+
-    line(100,135,136,135,IN)+openDot(100,135,IN)+txt(92,139,'Vin',IN,'end')+
-    txt(160,203,'理想电流源小信号等效开路','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_pmos:{
-   title:'固定偏置 PMOS 电流源负载共源级',
-   svg:wrap(
-    vdd(160,22)+line(160,22,160,40)+pmos(160,60,'M2 (PMOS)')+
-    line(108,60,134,60)+openDot(108,60)+txt(100,64,'VB',C,'end')+
-    line(160,80,160,118)+dot(160,99)+line(160,99,220,99,OUT)+openDot(220,99,OUT)+txt(228,103,'Vout',OUT)+
-    rArrow(212,116,170,104,'ro1 // ro2',215,121)+
-    nmos(160,138,'M1 (NMOS)')+line(160,158,160,180)+gnd(160,180)+
-    line(108,138,136,138,IN)+openDot(108,138,IN)+txt(100,142,'Vin',IN,'end')+
-    txt(160,203,'M1 限下限 VOD1 · M2 限上限 VDD-|VOD2|','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_diode:{
-   title:'二极管连接 PMOS 负载共源级',
-   svg:wrap(
-    vdd(160,22)+line(160,22,160,40)+pmos(160,60,'M2 (PMOS)')+
-    line(134,60,122,60)+line(122,60,122,98)+line(122,98,160,98)+dot(160,98)+
-    line(160,80,160,118)+line(160,98,218,98,OUT)+openDot(218,98,OUT)+txt(226,102,'Vout',OUT)+
-    rArrow(212,82,172,93,'~1/gm2',214,84)+
-    nmos(160,138,'M1 (NMOS)')+line(160,158,160,180)+gnd(160,180)+
-    line(104,138,136,138,IN)+openDot(104,138,IN)+txt(96,142,'Vin',IN,'end')+
-    txt(160,203,'M2 栅漏短接 → 等效电阻 1/gm2 // ro2','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cd_rs:{
-   title:'共漏级 (CD / 源跟随器)',
-   svg:wrap(
-    vdd(160,24)+line(160,24,160,52)+nmos(160,72,'M1')+
-    line(102,72,136,72,IN)+openDot(102,72,IN)+txt(94,76,'Vin',IN,'end')+
-    line(160,92,160,122)+dot(160,108)+line(160,108,220,108,OUT)+openDot(220,108,OUT)+txt(228,112,'Vout',OUT)+
-    rArrow(212,92,170,103,'Rout ≈ 1/(gm+gmb) // RS',196,86,'middle')+
-    res(160,122,180,'RS')+gnd(160,180)+
-    txt(160,203,'栅入 · 源出 · 同相缓冲 (Av < 1)','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cg_rd:{
-   title:'共栅级 (CG)',
-   svg:wrap(
-    vdd(160,22)+res(160,22,78,'RD')+
-    line(160,78,160,108)+dot(160,92)+line(160,92,220,92,OUT)+openDot(220,92,OUT)+txt(228,96,'Vout',OUT)+
-    nmos(160,128,'M1')+
-    line(104,128,136,128)+openDot(104,128)+txt(96,132,'VB',C,'end')+
-    line(160,148,160,174,IN)+openDot(160,174,IN)+txt(172,178,'Vin (源极输入)',IN)+
-    txt(160,203,'源入 · 漏出 · 栅接固定偏置 VB (同相放大)','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_deg:{
-   title:'源极负反馈共源级 (CS + RS)',
-   svg:wrap(
-    vdd(160,18)+res(160,18,68,'RD')+
-    line(160,68,160,92)+dot(160,80)+line(160,80,220,80,OUT)+openDot(220,80,OUT)+txt(228,84,'Vout',OUT)+
-    rArrow(180,88,168,104,'RX 向下看入',186,104)+
-    nmos(160,112,'M1')+
-    line(102,112,136,112,IN)+openDot(102,112,IN)+txt(94,116,'Vin',IN,'end')+
-    res(160,132,184,'RS')+gnd(160,184)+
-    txt(160,203,'RX = ro + [1+(gm+gmb)ro]RS','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_deg_mos:{
-   title:'固定偏置 MOS 作源极负反馈 (M1 替代 RS)',
-   svg:wrap(
-    vdd(160,18)+res(160,18,62,'负载')+
-    line(160,62,160,84)+dot(160,73)+line(160,73,218,73,OUT)+openDot(218,73,OUT)+txt(226,77,'Vout',OUT)+
-    nmos(160,104,'M2 (输入管)')+
-    line(102,104,136,104,IN)+openDot(102,104,IN)+txt(94,108,'Vin',IN,'end')+
-    line(160,124,160,136)+nmos(160,156,'M1 (等效 ro1)')+
-    line(102,156,136,156)+openDot(102,156)+txt(94,160,'VB',C,'end')+
-    line(160,176,160,186)+gnd(160,186)+
-    txt(160,205,'M1 栅源交流接地 → 充当 RS = ro1','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cascode:{
-   title:'共源共栅级 (Cascode + PMOS 负载)',
-   svg:wrap(
-    vdd(156,16)+line(156,16,156,28)+pmos(156,48,'M3 (PMOS)')+
-    line(102,48,130,48)+openDot(102,48)+txt(94,52,'VB2',C,'end')+
-    line(156,68,156,92)+dot(156,80)+line(156,80,222,80,OUT)+openDot(222,80,OUT)+txt(230,84,'Vout',OUT)+
-    rArrow(196,90,168,94,'RX',200,94)+
-    nmos(156,112,'M2 (共栅管)')+
-    line(102,112,132,112)+openDot(102,112)+txt(94,116,'VB1',C,'end')+
-    line(156,132,156,144)+dot(156,138,ACC,2.5)+txt(144,142,'X',ACC,'end',11,650)+
-    nmos(156,164,'M1 (输入管)')+
-    line(102,164,132,164,IN)+openDot(102,164,IN)+txt(94,168,'Vin',IN,'end')+
-    line(156,184,156,192)+gnd(156,192),
-    320,212
-   )
-  },
-  diff_nmos_rd:{
-   title:'NMOS 差分对 · 电阻负载',
-   svg:wrap(
-    line(92,22,228,22,C,2.2)+txt(160,15,'Vdd',C,'middle',11,650)+
-    res(108,22,74,'RD','l')+res(212,22,74,'RD','r')+
-    dot(108,82)+line(108,82,70,82,OUT)+openDot(70,82,OUT)+txt(62,86,'Vout1',OUT,'end',11)+
-    dot(212,82)+line(212,82,250,82,OUT)+openDot(250,82,OUT)+txt(258,86,'Vout2',OUT,'start',11)+
-    line(108,74,108,92)+line(212,74,212,92)+
-    nmos(108,112,'M1',false)+nmos(212,112,'M2',true)+
-    line(68,112,84,112,IN)+openDot(68,112,IN)+txt(60,116,'Vin1',IN,'end',11)+
-    line(236,112,252,112,IN)+openDot(252,112,IN)+txt(260,116,'Vin2',IN,'start',11)+
-    line(108,132,108,144)+line(212,132,212,144)+line(108,144,212,144)+dot(160,144,ACC)+txt(170,140,'P (VP)',ACC,'start',10.5,650)+
-    line(160,144,160,154)+isrc(160,168,'ISS','down')+line(160,182,160,192)+gnd(160,192),
-    320,210
-   )
-  },
-  diff_pmos_rd:{
-   title:'PMOS 差分对 · 电阻负载',
-   svg:wrap(
-    vdd(160,18)+line(160,18,160,26)+isrc(160,40,'ISS','down')+
-    line(160,54,160,64)+dot(160,64,ACC)+txt(170,61,'P (VP)',ACC,'start',10.5,650)+
-    line(108,64,212,64)+line(108,64,108,76)+line(212,64,212,76)+
-    pmos(108,96,'M1',false)+pmos(212,96,'M2',true)+
-    line(66,96,82,96,IN)+openDot(66,96,IN)+txt(58,100,'Vin1',IN,'end',11)+
-    line(238,96,254,96,IN)+openDot(254,96,IN)+txt(262,100,'Vin2',IN,'start',11)+
-    line(108,116,108,136)+line(212,116,212,136)+
-    dot(108,126)+line(108,126,70,126,OUT)+openDot(70,126,OUT)+txt(62,130,'Vout1',OUT,'end',11)+
-    dot(212,126)+line(212,126,250,126,OUT)+openDot(250,126,OUT)+txt(258,130,'Vout2',OUT,'start',11)+
-    res(108,136,188,'RD','l')+res(212,136,188,'RD','r')+
-    gnd(108,188)+gnd(212,188),
-    320,208
-   )
-  },
-  diff_active:{
-   title:'固定偏置有源负载差分对',
-   svg:wrap(
-    line(92,20,228,20,C,2.2)+txt(160,13,'Vdd',C,'middle',11,650)+
-    line(108,20,108,32)+line(212,20,212,32)+
-    pmos(108,52,'M3',false)+pmos(212,52,'M4',true)+
-    line(82,52,160,52)+line(160,52,238,52)+dot(160,52)+txt(160,46,'VB',C,'middle',10.5,650)+
-    line(108,72,108,96)+line(212,72,212,96)+
-    dot(108,84)+line(108,84,68,84,OUT)+openDot(68,84,OUT)+txt(60,88,'Vout1',OUT,'end',11)+
-    dot(212,84)+line(212,84,252,84,OUT)+openDot(252,84,OUT)+txt(260,88,'Vout2',OUT,'start',11)+
-    nmos(108,116,'M1',false)+nmos(212,116,'M2',true)+
-    line(68,116,84,116,IN)+openDot(68,116,IN)+txt(60,120,'Vin1',IN,'end',11)+
-    line(236,116,252,116,IN)+openDot(252,116,IN)+txt(260,120,'Vin2',IN,'start',11)+
-    line(108,136,108,146)+line(212,136,212,146)+line(108,146,212,146)+dot(160,146)+
-    line(160,146,160,154)+isrc(160,168,'ISS','down')+line(160,182,160,192)+gnd(160,192),
-    320,210
-   )
-  },
-  diff_mirror:{
-   title:'1:1 电流镜负载差分对（单端输出）',
-   svg:wrap(
-    line(92,20,228,20,C,2.2)+txt(160,13,'Vdd',C,'middle',11,650)+
-    line(108,20,108,32)+line(212,20,212,32)+
-    pmos(108,52,'M3',true)+pmos(212,52,'M4',false)+
-    line(134,52,186,52)+dot(148,52)+line(148,52,148,84)+line(148,84,108,84)+dot(108,84)+
-    line(108,72,108,96)+line(212,72,212,96)+
-    dot(212,84)+line(212,84,254,84,OUT)+openDot(254,84,OUT)+txt(262,88,'Vout',OUT,'start',11)+
-    rArrow(248,100,220,90,'ro2 // ro4',250,104,'start')+
-    nmos(108,116,'M1',false)+nmos(212,116,'M2',true)+
-    line(66,116,84,116,IN)+openDot(66,116,IN)+txt(58,120,'Vin1',IN,'end',11)+
-    line(236,116,254,116,IN)+openDot(254,116,IN)+txt(262,120,'Vin2',IN,'start',11)+
-    line(108,136,108,146)+line(212,136,212,146)+line(108,146,212,146)+dot(160,146)+
-    line(160,146,160,154)+isrc(160,168,'ISS','down')+line(160,182,160,192)+gnd(160,192),
-    320,210
-   )
-  },
-  telescopic:{
-   title:'套筒式共源共栅运放（半电路）',
-   svg:wrap(
-    vdd(156,14)+line(156,14,156,20)+
-    pmos(156,40,'M8')+line(110,40,130,40)+txt(104,44,'Vb3',C,'end',10.5)+
-    pmos(156,78,'M6')+line(110,78,130,78)+txt(104,82,'Vb2',C,'end',10.5)+
-    line(156,98,156,116)+dot(156,107)+line(156,107,222,107,OUT)+openDot(222,107,OUT)+txt(230,111,'Vout',OUT)+
-    rArrow(196,95,168,99,'Rup ≈ gm6 ro6 ro8',200,92)+
-    rArrow(196,122,168,116,'Rdn ≈ gm4 ro4 ro2',200,127)+
-    nmos(156,136,'M4')+line(110,136,132,136)+txt(104,140,'Vb1',C,'end',10.5)+
-    nmos(156,174,'M2 (输入)')+line(106,174,132,174,IN)+openDot(106,174,IN)+txt(98,178,'Vin',IN,'end',11)+
-    line(156,194,156,204)+gnd(156,204),
-    320,222
-   )
-  },
-  folded:{
-   title:'PMOS 输入折叠式共源共栅（半电路）',
-   svg:wrap(
-    line(76,16,220,16,C,2.2)+txt(148,11,'Vdd',C,'middle',10.5,650)+
-    line(92,16,92,30)+isrc(92,42,'M11','down','l')+line(92,56,92,68)+
-    pmos(92,88,'M10',false)+line(46,88,66,88,IN)+openDot(46,88,IN)+txt(38,92,'Vin',IN,'end',11)+
-    line(92,108,92,150)+line(92,150,196,150)+dot(196,150,ACC)+txt(144,144,'节点 X (折叠点)',ACC,'middle',10.5,650)+
-    line(196,16,196,24)+pmos(196,42,'M8')+
-    pmos(196,78,'M6')+
-    line(196,98,196,112)+dot(196,105)+line(196,105,248,105,OUT)+openDot(248,105,OUT)+txt(256,109,'Vout',OUT)+
-    nmos(196,130,'M4 (共栅)')+line(154,130,172,130)+txt(150,134,'Vb1',C,'end',10.5)+
-    nmos(196,172,'M2 (偏置)')+line(196,192,196,202)+gnd(196,202)+
-    txt(160,217,'向下看入 X：ro2 // ro10，经 M4 放大 gm4·ro4 倍','var(--muted,#63718a)','middle',10,500),
-    320,224
-   )
-  },
-  gain_boost:{
-   title:'增益提升共源共栅 (Gain-Boosted Cascode)',
-   svg:wrap(
-    vdd(176,18)+line(176,18,176,30)+isrc(176,44,'ID','down')+
-    line(176,58,176,82)+dot(176,70)+line(176,70,236,70,OUT)+openDot(236,70,OUT)+txt(244,74,'Vout',OUT)+
-    rArrow(226,86,188,76,'Rout ≈ Ab·gm2·ro2·ro1',212,95,'middle')+
-    nmos(176,102,'M2')+
-    line(176,122,176,142)+dot(176,132,ACC)+txt(186,136,'X',ACC,'start',11,650)+
-    nmos(176,162,'M1')+line(176,182,176,192)+gnd(176,192)+
-    line(120,162,152,162,IN)+openDot(120,162,IN)+txt(112,166,'Vin',IN,'end')+
-    /* Auxiliary amplifier -Ab */
-    `<polygon points="74,102 114,84 114,120" fill="var(--soft,#edf3ff)" stroke="${IN}" stroke-width="1.8"/>`+
-    txt(99,106,'-Ab',IN,'middle',11,700)+
-    line(114,102,152,102,IN)+
-    line(176,132,62,132,ACC)+line(62,132,62,102,ACC)+line(62,102,74,102,ACC)+
-    txt(160,208,'辅助运放检测节点 X 负反馈驱动 M2 栅极','var(--muted,#63718a)','middle',10.5,500),
-    320,214
-   )
-  },
-  stacked_nmos:{
-   title:'双 NMOS 堆叠共栅输入结构',
-   svg:wrap(
-    vdd(160,20)+line(160,20,160,40)+nmos(160,60,'M2 (源跟随/负载)')+
-    line(160,80,160,116)+dot(160,98)+line(160,98,220,98,OUT)+openDot(220,98,OUT)+txt(228,102,'Vout',OUT)+
-    nmos(160,136,'M1 (共源管)')+line(160,156,160,180)+gnd(160,180)+
-    line(96,98,112,98,IN)+openDot(96,98,IN)+txt(88,102,'Vin',IN,'end')+
-    line(112,60,112,136,IN)+line(112,60,136,60,IN)+line(112,136,136,136,IN)+dot(112,98,IN)+
-    txt(160,203,'两只 NMOS 栅极共接 Vin · 中间节点输出','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  cs_rf:{
-   title:'栅漏跨接反馈电阻 RF 的共源级',
-   svg:wrap(
-    vdd(176,20)+res(176,20,76,'RD')+
-    line(176,76,176,114)+dot(176,94)+line(176,94,234,94,OUT)+openDot(234,94,OUT)+txt(242,98,'Vout',OUT)+
-    nmos(176,134,'M1')+line(176,154,176,180)+gnd(176,180)+
-    line(82,134,152,134,IN)+openDot(82,134,IN)+txt(74,138,'Vin',IN,'end')+
-    dot(106,134)+line(106,134,106,94)+hRes(106,176,94,'RF',-10)+
-    txt(160,203,'RF 跨接栅漏引入并联负反馈','var(--muted,#63718a)','middle',10.5,500)
-   )
-  },
-  diff_transfer:{
-   title:'差分对大信号传输特性曲线 (ΔID vs Vin,diff)',
-   svg:wrap(
-    /* Axes */
-    line(34,106,288,106,C,1.5)+`<polygon points="292,106 285,102.5 285,109.5" fill="${C}"/>`+
-    line(160,188,160,22,C,1.5)+`<polygon points="160,18 156.5,25 163.5,25" fill="${C}"/>`+
-    txt(286,121,'Vin,diff',C,'end',10.5,600)+txt(168,28,'ΔID = ID1-ID2',C,'start',10.5,600)+
-    /* Saturation guide lines */
-    line(46,44,274,44,C,1.1,'3 3')+txt(154,40,'+ISS',C,'end',10.5)+
-    line(46,168,274,168,C,1.1,'3 3')+txt(154,178,'-ISS',C,'end',10.5)+
-    /* ±VL markers */
-    line(104,102,104,168,ACC,1.2,'3 2.5')+txt(104,96,'-VL',ACC,'middle',10.5,650)+
-    line(216,44,216,110,ACC,1.2,'3 2.5')+txt(216,122,'+VL',ACC,'middle',10.5,650)+
-    /* Tangent dashed line at origin */
-    line(118,168,202,44,OUT,1.6,'5 3')+txt(206,62,'原点切线 (斜率 gm)',OUT,'start',10,600)+
-    /* Smooth S-curve */
-    `<path d="M46,168 L104,168 C126,168 142,134 160,106 C178,78 194,44 216,44 L274,44" fill="none" stroke="${IN}" stroke-width="2.5" stroke-linecap="round"/>`+
-    dot(160,106,IN,3.2)+
-    txt(160,203,'VL = √2·VOD0 · 中间区域两管均导通','var(--muted,#63718a)','middle',10.5,500),
-    320,212
-   )
+  function add(ids, key, title, body, width, height) {
+    const svg = `<svg class="diag-svg" data-topology="${key}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">${body}</svg>`;
+    specs[key] = { title, svg };
+    for (const id of ids) {
+      if (map[id]) throw Error('Duplicate circuit for card ' + id);
+      map[id] = key;
+    }
   }
- };
-
- /* Exact card ID -> topology mapping (cards 1..75) */
- const map={
-  1:'cs_rd',2:'cs_rd',3:'cs_rd',34:'cs_rd',
-  4:'cs_is',32:'cs_is',33:'cs_is',
-  5:'cs_pmos',6:'cs_pmos',27:'cs_pmos',28:'cs_pmos',29:'cs_pmos',30:'cs_pmos',31:'cs_pmos',
-  7:'cs_diode',
-  8:'cd_rs',9:'cd_rs',10:'cd_rs',11:'cd_rs',
-  12:'cg_rd',13:'cg_rd',14:'cg_rd',15:'cg_rd',
-  16:'cs_deg',17:'cs_deg',18:'cs_deg',19:'cs_deg',20:'cs_deg',21:'cs_deg',22:'cs_deg',
-  23:'cs_deg_mos',
-  24:'cascode',25:'cascode',26:'cascode',35:'cascode',36:'cascode',37:'cascode',38:'cascode',39:'cascode',40:'cascode',41:'cascode',
-  42:'diff_active',43:'diff_active',44:'diff_active',45:'diff_active',46:'diff_active',63:'diff_active',
-  47:'diff_mirror',48:'diff_mirror',49:'diff_mirror',50:'diff_mirror',
-  52:'telescopic',56:'telescopic',
-  51:'folded',53:'folded',54:'folded',57:'folded',58:'folded',
-  55:'gain_boost',
-  59:'stacked_nmos',
-  60:'cs_rf',
-  61:'diff_pmos_rd',62:'diff_pmos_rd',67:'diff_pmos_rd',68:'diff_pmos_rd',69:'diff_pmos_rd',
-  64:'diff_nmos_rd',65:'diff_nmos_rd',66:'diff_nmos_rd',
-  70:'diff_transfer',71:'diff_transfer',72:'diff_transfer',73:'diff_transfer',74:'diff_transfer',75:'diff_transfer'
- };
-
- function get(cardId){
-  const k=map[cardId];
-  return k?specs[k]:null;
- }
- function render(cardId,compact=false){
-  const d=get(cardId);
-  if(!d)return '';
-  if(compact){
-   return `<button type="button" class="card-diag" data-detail="${cardId}" title="点击查看高清电路图与完整解析">${d.svg}<span class="diag-cap">${d.title}</span></button>`;
+  function wire(x1, y1, x2, y2, c=C, w=1.9) {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   }
-  return `<figure class="diag-box">${d.svg}<figcaption>${d.title}</figcaption></figure>`;
- }
- return {get,render,specs,map};
+  function path(d, color=C, width=1.9, dash='') {
+    return `<path d="${d}" stroke="${color}" fill="none" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dash || 'none'}"/>`;
+  }
+  function text(x,y,s,c=C,anchor='start',size=12) {
+    return `<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-family="Arial,Microsoft YaHei,sans-serif" font-size="${size}" font-weight="600">${s}</text>`;
+  }
+  const center = (x,y,s,c=muted,size=12) => text(x,y,s,c,'middle',size);
+  const dot = (x,y,c=C) => `<circle cx="${x}" cy="${y}" r="2.9" fill="${c}"/>`;
+  const port = (x,y,c) => `<circle cx="${x}" cy="${y}" r="3" fill="var(--panel,#fff)" stroke="${c}" stroke-width="1.8"/>`;
+  function terminal(x,y,end,label,c) {
+    const dir = end>x ? 1 : -1;
+    return wire(x,y,end,y,c)+port(end,y,c)+text(end+8*dir,y+4,label,c,dir>0?'start':'end');
+  }
+  function gate(x,y,label,flip=false,color=C,reach=49) {
+    const sign = flip ? 1 : -1;
+    return terminal(x+30*sign,y,x+reach*sign,label,color);
+  }
+  const tap = (x,y,end,label='Vout') => wire(x,y,end,y,OUT)+dot(x,y)+port(end,y,OUT)+text(end+(x<end?8:-8),y+4,label,OUT,x<end?'start':'end');
+  const supply = (x,y=21) => wire(x-13,y,x+13,y,C,2.3)+center(x,y-6,'VDD',C);
+  const rail = (l,r,y=21) => wire(l-12,y,r+12,y,C,2.3)+center((l+r)/2,y-6,'VDD',C);
+  const ground = (x,y) => path(`M${x-10} ${y}h20m-17 4h14m-11 4h8`);
+  function resistor(x,y1,y2,label,side=1) {
+    const m=(y1+y2)/2;
+    return path(`M${x} ${y1}V${m-15}l-6 3 12 6 -12 6 12 6 -12 6 6 3V${y2}`)
+      + text(x+11*side,m+4,label,C,side>0?'start':'end');
+  }
+  function bridge(l,r,y,name) {
+    const m=(l+r)/2;
+    return path(`M${l} ${y}H${m-15}l3 -6 6 12 6 -12 6 12 6 -12 3 6H${r}`)
+      + center(m,y-11,name,C);
+  }
+  function current(x,y1,y2,label,side=1) {
+    const y=(y1+y2)/2;
+    return wire(x,y1,x,y-13)+wire(x,y+13,x,y2)+
+      `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="currentColor" stroke-width="1.9"/>`+
+      path(`M${x} ${y-7}v13m-4 -5 4 6 4 -6`)+text(x+18*side,y+4,label,C,side>0?'start':'end');
+  }
+  function mos(type,x,y,label,flip=false) {
+    const p = type==='p';
+    const sign=flip?-1:1;
+    const gateShape = p
+      ? '<path d="M-30 0H-25"/><circle cx="-21.5" cy="0" r="3.5"/>'
+      : '<path d="M-30 0H-18"/>';
+    const arrow = p ? '-11.5,-12 -4,-16 -4,-8' : '-1.5,12 -9,8 -9,16';
+    // Local coordinates always use a left-facing gate. Labels do not mirror.
+    return `<g data-mos="${label}" data-kind="${type}" transform="translate(${x} ${y}) scale(${sign} 1)">
+      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">${gateShape}
+        <path d="M-18 -12V12M-13 -14V14M0 -20V-12H-13M0 20V12H-13"/>
+      </g><polygon fill="currentColor" points="${arrow}"/></g>`+
+      text(x+8*sign,y+4,label,C,flip?'end':'start');
+  }
+  const nmos = (x,y,label,flip) => mos('n',x,y,label,flip);
+  const pmos = (x,y,label,flip) => mos('p',x,y,label,flip);
+  function pair(left,right) {
+    return left+path('M168 10V221',muted,0.75,'2 5')+`<g transform="translate(168 0)">${right}</g>`;
+  }
+  function branchArrow(x,y,name) {
+    return path(`M${x+46} ${y}h-37m6 -4 -6 4 6 4`,ACC,1.6)+text(x+51,y+4,name,ACC);
+  }
+
+  // Single-stage circuits
+  function common(x,commonGate=false,small=false) {
+    const end=x+(small?38:56);
+    const base=supply(x)+resistor(x,21,81,'RD')+wire(x,81,x,106)+tap(x,91,end)+nmos(x,126,'M1');
+    if (commonGate) {
+      return base+gate(x,126,'VB')+wire(x,146,x,177,IN)+port(x,177,IN)+text(x+9,181,'Vin',IN);
+    }
+    return base+gate(x,126,'Vin',false,IN)+wire(x,146,x,174)+ground(x,174);
+  }
+  add([1,2,3,34],'cs_rd','共源级 · 电阻负载',common(119),252,195);
+  add([12,13,14],'cg_rd','共栅级 · 电阻负载',common(119,true),252,195);
+  add([15],'cs_vs_cg','相同负载下的两种接法',
+    pair(common(85,false,true)+center(84,211,'共源级',IN),common(85,true,true)+center(84,211,'共栅级',IN)),336,228);
+
+  function loadedCS(kind,x=122,small=false) {
+    let load;
+    if(kind==='ideal')load=current(x,21,79,'ID');
+    else {
+      load=wire(x,21,x,32)+pmos(x,52,'M2');
+      if(kind==='diode'){
+        load+=wire(x-30,52,x-39,52)+wire(x-39,52,x-39,91)+wire(x-39,91,x,91);
+      } else load+=gate(x,52,'VB');
+      load+=wire(x,72,x,79);
+    }
+    return supply(x)+load+wire(x,79,x,108)+tap(x,91,x+(small?37:58))+
+      nmos(x,128,'M1')+gate(x,128,'Vin',false,IN)+wire(x,148,x,173)+ground(x,173);
+  }
+  add([4,32,33],'cs_is','共源级 · 理想电流源负载',loadedCS('ideal'),254,195);
+  add([5,6,28,29,30],'cs_pmos','共源级 · 固定偏置 PMOS 负载',loadedCS('bias'),254,195);
+  add([7],'cs_diode','共源级 · 二极管连接 PMOS 负载',loadedCS('diode'),254,195);
+  add([27],'pmos_pair','PMOS 负载 · 比较 M2 栅极接法',
+    pair(loadedCS('bias',85,true)+center(84,211,'固定偏置',ACC),loadedCS('diode',85,true)+center(84,211,'栅漏短接',ACC)),336,228);
+  add([31],'swing','静态点与两侧的摆幅余量',
+    path('M36 97H291M286 93l6 4 -6 4')+
+    path('M48 57V110M273 57V110',muted,1.6,'4 4')+
+    path('M132 46V109',IN)+dot(132,97,IN)+
+    path('M48 68H132M54 63l-6 5 6 5M126 63l6 5 -6 5',ACC)+
+    path('M132 68H273M138 63l-6 5 6 5M267 63l6 5 -6 5',OUT)+
+    center(90,51,'低侧余量',ACC)+center(203,51,'高侧余量',OUT)+center(48,128,'Vmin',C)+center(132,128,'VQ',IN)+center(273,128,'Vmax',C),320,160);
+
+  add([8,9,10,11],'cd_rs','源跟随器 · 电阻负载，衬底交流接地',
+    supply(122)+wire(122,21,122,44)+nmos(122,64,'M1')+gate(122,64,'Vin',false,IN)+
+    wire(122,84,122,115)+tap(122,100,180)+resistor(122,115,175,'RS')+ground(122,175),254,195);
+
+  function degenerate(load,source='resistor') {
+    const x=124;
+    const input=source==='mos'?'M2':'M1';
+    const top=(load==='short'||load==='test')
+      ? wire(x-13,21,x+13,21,C,2.3)+center(x,15,'VDD（交流地）',C)
+      : supply(x);
+    let body=top+(load==='ideal'?current(x,21,68,'ID'):resistor(x,21,68,'RD'))+
+      wire(x,68,x,93)+nmos(x,113,input);
+    if(source==='mos'){
+      body+=wire(x,133,x,145)+nmos(x,165,'M1')+gate(x,165,'VB')+wire(x,185,x,193)+ground(x,193);
+    }else body+=resistor(x,133,188,'RS')+ground(x,188);
+    if(load==='test'){
+      body+=gate(x,113,'vin = 0',false,IN)+dot(x,79)+wire(x,79,221,79,OUT)+wire(221,79,221,112,OUT)+
+        '<circle cx="221" cy="129" r="17" fill="none" stroke="currentColor" stroke-width="2"/>'+
+        center(221,127,'+',C)+center(221,141,'−',C)+text(244,133,'vx',OUT)+wire(221,146,221,188)+ground(221,188)+
+        path('M195 70H155m6 -4 -6 4 6 4',ACC)+center(175,63,'ix',ACC);
+    }else{
+      body+=gate(x,113,'Vin',false,IN);
+      if(load==='short'){
+        body+=dot(x,79)+wire(x,79,215,79,OUT)+wire(215,79,215,154,OUT)+ground(215,154)+
+          path('M191 69H151m6 -4 -6 4 6 4',ACC)+center(172,60,'isc',ACC)+text(224,117,'vo = 0',OUT);
+      }else{
+        body+=tap(x,79,193);
+        if(load==='down')body+=branchArrow(x,94,'RX');
+      }
+    }
+    return body;
+  }
+  add([16,19,22],'cs_deg','源极负反馈 · 漏极接电阻',degenerate('rd'),262,210);
+  add([17],'gm_test','短路跨导测试 · 输出仅在交流下短路',degenerate('short'),285,210);
+  add([18],'rout_test','输出电阻测试 · 输入交流置零，电流流入被测端',degenerate('test'),285,210);
+  add([20],'rx_branch','从 M1 漏极向下看入 · 不含 RD',degenerate('down'),262,210);
+  add([21],'cs_deg_ideal','源极负反馈 · 理想电流源负载',degenerate('ideal'),262,210);
+  add([23],'cs_deg_mos','M2 输入 · 固定偏置 M1 作源极负反馈',degenerate('rd','mos'),262,214);
+
+  function cascode(x,upperInput=false,small=false,lookDown=false) {
+    return supply(x)+wire(x,21,x,30)+pmos(x,50,'M3')+gate(x,50,'VB2')+
+      wire(x,70,x,94)+tap(x,82,x+(small?38:62))+
+      (lookDown?branchArrow(x,96,'RX'):'')+
+      nmos(x,114,'M2')+gate(x,114,upperInput?'Vin':'VB1',false,upperInput?IN:C)+
+      wire(x,134,x,148)+dot(x,141,ACC)+text(x+10,145,'X',ACC)+
+      nmos(x,168,'M1')+gate(x,168,upperInput?'VB1':'Vin',false,upperInput?C:IN)+
+      wire(x,188,x,198)+ground(x,198);
+  }
+  add([24,26,35,36,37,38,39],'cascode','共源共栅 · M1 栅接输入',cascode(128),266,219);
+  add([25],'cascode_rx','M2 漏端向下看入 · 不含 M3',cascode(128,false,false,true),266,219);
+  add([40],'cascode_top','M1 固定偏置 · M2 栅接输入',cascode(128,true),266,219);
+  add([41],'cascode_compare','比较中管 M2 的栅压',
+    pair(cascode(87,false,true)+center(84,226,'输入接 M1',IN),cascode(87,true,true)+center(84,226,'输入接 M2',IN)),336,239);
+
+  // Symmetric pairs. Inputs face outwards. Bias and mirror gates face inwards.
+  const left=103, right=227, mid=165;
+  function inputs(y,p=false) {
+    const draw=p?pmos:nmos;
+    return draw(left,y,'M1')+draw(right,y,'M2',true)+
+      gate(left,y,'Vin1',false,IN,47)+gate(right,y,'Vin2',true,IN,47);
+  }
+  function tail(y,p=false,compliance=false) {
+    // y is the common source node, which is a real DC node here.
+    const link=wire(left,y,right,y)+dot(mid,y,ACC)+text(mid+17,y-6,'P',ACC);
+    const source=p?supply(mid)+current(mid,21,y,'ISS'):current(mid,y,y+49,'ISS')+ground(mid,y+49);
+    const label=compliance?text(mid-21,y+(p?-20:29),'VISS',ACC,'end',11):'';
+    return link+source+label;
+  }
+  function outputs(y) {
+    return tap(left,y,56,'Vo1')+tap(right,y,274,'Vo2');
+  }
+  function commonBias(y,p=true) {
+    const load=p?pmos:nmos;
+    return load(left,y,'M3',true)+load(right,y,'M4')+
+      wire(left+30,y,right-30,y)+dot(mid,y)+center(mid,y-8,'VB',C);
+  }
+  function resistorPair(p,limit=false) {
+    if (p) return tail(71,true,limit)+wire(left,71,left,83)+wire(right,71,right,83)+inputs(103,true)+
+      wire(left,123,left,147)+wire(right,123,right,147)+outputs(135)+
+      resistor(left,147,202,'RD',-1)+resistor(right,147,202,'RD')+ground(left,202)+ground(right,202);
+    return rail(left,right)+resistor(left,21,74,'RD',-1)+resistor(right,21,74,'RD')+
+      wire(left,74,left,98)+wire(right,74,right,98)+outputs(86)+inputs(118)+
+      wire(left,138,left,151)+wire(right,138,right,151)+tail(151,false,limit);
+  }
+  add([64],'diff_nmos_rd','NMOS 差分对 · 电阻上接电源',resistorPair(false),330,222);
+  add([65,66],'diff_nmos_limits','NMOS 输入 · VISS 为尾源最小压降',resistorPair(false,true),330,222);
+  add([61,62,67],'diff_pmos_rd','PMOS 差分对 · 电阻下接地',resistorPair(true),330,222);
+  add([68,69],'diff_pmos_limits','PMOS 输入 · VISS 为上方尾源最小压降',resistorPair(true,true),330,222);
+
+  function activePair(kind) {
+    const deg=kind==='source';
+    const cross=kind==='bridge';
+    const mirror=kind==='mirror';
+    const y=deg?86:52;
+    const outputY=y+(cross?44:34);
+    const inputY=outputY+(cross?39:33);
+    const sourceY=inputY+31;
+    let circuit=rail(left,right);
+    for(const x of [left,right]){
+      circuit+=deg?resistor(x,21,y-20,'R1',x===left?-1:1):wire(x,21,x,y-20);
+      circuit+=wire(x,y+20,x,inputY-20)+wire(x,inputY+20,x,sourceY);
+    }
+    if(mirror) {
+      circuit+=pmos(left,y,'M3',true)+pmos(right,y,'M4')+
+        wire(left+30,y,right-30,y)+dot(150,y)+wire(150,y,150,outputY)+wire(150,outputY,left,outputY)+
+        dot(left,outputY)+tap(right,outputY,274);
+    }else{
+      circuit+=commonBias(y)+outputs(outputY);
+      if(cross)circuit+=bridge(left,right,outputY,'R1');
+    }
+    return circuit+inputs(inputY)+tail(sourceY);
+  }
+  add([42,43],'diff_active','NMOS 输入 · 固定偏置 PMOS 负载',activePair('fixed'),330,221);
+  add([44],'diff_active_p','PMOS 输入 · 固定偏置 NMOS 负载',
+    tail(71,true)+wire(left,71,left,83)+wire(right,71,right,83)+inputs(103,true)+
+    wire(left,123,left,151)+wire(right,123,right,151)+outputs(137)+commonBias(171,false)+
+    wire(left,191,left,201)+ground(left,201)+wire(right,191,right,201)+ground(right,201),330,222);
+  add([45],'diff_series','两侧 PMOS 源极各串 R1',activePair('source'),330,255);
+  add([46],'diff_bridge','电阻 R1 跨接两个输出端',activePair('bridge'),330,237);
+  add([47,48,49],'diff_mirror','信号电流镜 · 左侧 M3 栅漏短接',activePair('mirror'),330,221);
+  add([63],'diff_right','右支路 M4 独立偏置 · 取单端输出',
+    supply(right)+wire(left,58,left,100)+port(left,58,C)+center(left,46,'接左支负载',muted)+
+    wire(right,21,right,32)+pmos(right,52,'M4')+
+    gate(right,52,'VB4')+wire(right,72,right,100)+tap(right,86,274)+inputs(120)+
+    wire(left,140,left,151)+wire(right,140,right,151)+tail(151),330,222);
+
+  // Separate diode-connected reference branch. M1 drain is on the supply rail.
+  add([50],'independent_ref','独立参考电流 · M1 漏极直连电源',
+    rail(90,299)+wire(90,21,90,111)+wire(200,21,200,39)+wire(299,21,299,39)+
+    pmos(200,59,'M4',true)+pmos(299,59,'M3')+
+    wire(230,59,269,59)+dot(254,59)+wire(254,59,254,95)+wire(254,95,299,95)+dot(299,95)+
+    wire(299,79,299,95)+current(299,95,202,'Iref')+ground(299,202)+
+    wire(200,79,200,111)+tap(200,95,151)+nmos(90,131,'M1')+nmos(200,131,'M2',true)+
+    gate(90,131,'Vin1',false,IN,44)+gate(200,131,'Vin2',true,IN,44)+
+    wire(90,151,90,165)+wire(200,151,200,165)+wire(90,165,200,165)+dot(145,165)+
+    current(145,165,208,'ISS')+ground(145,208),361,227);
+
+  // Differential-mode equivalent and DC bias circuits must not share a tail.
+  function biased(type,x,y,name,bias,flip=false) {
+    return mos(type,x,y,name,flip)+gate(x,y,bias,flip);
+  }
+  add([52],'telescopic_ac','套筒式 · 纯差模半电路',
+    supply(132)+wire(132,21,132,30)+biased('p',132,50,'M8','Vb3')+
+    wire(132,70,132,80)+biased('p',132,100,'M6','Vb2')+wire(132,120,132,150)+tap(132,135,206)+
+    biased('n',132,170,'M4','Vb1')+wire(132,190,132,200)+
+    nmos(132,220,'M2')+gate(132,220,'Vin',false,IN)+wire(132,240,132,253)+ground(132,253)+
+    text(155,256,'交流虚地',ACC),280,274);
+
+  function telescopeSide(x,flip) {
+    const index=flip?2:1;
+    return wire(x,21,x,30)+biased('p',x,50,'M'+(index+6),'Vb3',flip)+
+      wire(x,70,x,79)+biased('p',x,99,'M'+(index+4),'Vb2',flip)+
+      wire(x,119,x,145)+tap(x,132,x+(flip?45:-45),'Vo'+index)+
+      biased('n',x,165,'M'+(index+2),'Vb1',flip)+wire(x,185,x,197)+
+      nmos(x,217,'M'+index,flip)+gate(x,217,'Vin'+index,flip,IN)+wire(x,237,x,249);
+  }
+  add([56],'telescopic_cm','套筒式直流偏置 · 输入 M1、M2，尾管 M9',
+    rail(left,right)+telescopeSide(left,false)+telescopeSide(right,true)+
+    wire(left,249,right,249)+dot(mid,249)+text(175,244,'P',ACC)+wire(mid,249,mid,262)+
+    biased('n',mid,282,'M9','Vtail')+wire(mid,302,mid,312)+ground(mid,312),330,331);
+
+  function foldedBranch(dc) {
+    const x=237;
+    const top=dc?rail(95,x):supply(x);
+    const output=wire(x,21,x,30)+biased('p',x,50,dc?'M7':'M8','Vb3')+
+      wire(x,70,x,80)+biased('p',x,100,dc?'M5':'M6','Vb2')+
+      wire(x,120,x,150)+tap(x,135,295)+biased('n',x,170,dc?'M3':'M4','Vb1')+
+      wire(x,190,x,218)+dot(x,204,ACC)+text(x+10,208,'X',ACC)+
+      biased('n',x,238,dc?'M1':'M2','Vb4')+wire(x,258,x,267)+ground(x,267);
+    let input;
+    if(dc){
+      input=wire(95,21,95,37)+biased('p',95,57,'M11','Vtail')+wire(95,77,95,122)+
+        dot(95,98)+terminal(95,98,54,'P',ACC)+center(79,236,'P 为两输入管',muted)+center(79,254,'共源节点',muted);
+    }else{
+      // AC ground is drawn above a PMOS source.
+      input=wire(95,122,95,93)+path('M85 93h20M88 89h14M91 85h8')+center(95,72,'交流虚地',ACC);
+    }
+    input+=pmos(95,142,dc?'M9':'M10')+gate(95,142,'Vin',false,IN)+wire(95,162,95,204)+wire(95,204,x,204);
+    return top+output+input;
+  }
+  add([51,53,54],'folded_ac','PMOS 输入 · 纯差模半电路，X 为折叠节点',foldedBranch(false),350,287);
+  add([57,58],'folded_cm','折叠式直流偏置 · 仅画 M9 所在支路',foldedBranch(true),350,287);
+  add([55],'gain_boost','增益提升 · X 反馈到辅助放大器输入端',
+    supply(189)+current(189,21,71,'ID')+wire(189,71,189,97)+tap(189,83,246)+
+    nmos(189,117,'M2')+wire(189,137,189,167)+dot(189,152,ACC)+text(201,156,'X',ACC)+
+    nmos(189,187,'M1')+gate(189,187,'Vin',false,IN)+wire(189,207,189,220)+ground(189,220)+
+    wire(189,152,44,152,ACC)+wire(44,152,44,117,ACC)+wire(44,117,76,117,ACC)+
+    '<polygon points="76,93 76,141 134,117" fill="var(--soft,#edf3ff)" stroke="var(--d-in,#2456dc)" stroke-width="2"/>'+
+    center(96,121,'−Ab',IN)+wire(134,117,159,117,IN),313,239);
+  add([59],'stacked_nmos','双 NMOS 同栅输入 · 按题设小信号模型',
+    supply(143)+wire(143,21,143,39)+nmos(143,59,'M2')+wire(143,79,143,116)+tap(143,97,203)+
+    nmos(143,136,'M1')+wire(143,156,143,173)+ground(143,173)+
+    wire(86,59,113,59,IN)+wire(86,59,86,136,IN)+wire(86,136,113,136,IN)+
+    terminal(86,97,59,'Vin',IN)+dot(86,97,IN),279,194);
+  add([60],'cs_rf','共源级 · RF 跨接栅漏',
+    supply(180)+resistor(180,21,77,'RD')+wire(180,77,180,114)+tap(180,95,232)+
+    nmos(180,134,'M1')+wire(180,154,180,178)+ground(180,178)+
+    terminal(150,134,56,'Vin',IN)+wire(87,134,87,95)+dot(87,134)+bridge(87,180,95,'RF'),290,202);
+
+  // Matched long-channel NMOS pair. u = vid / VL. Plot ΔID / ISS directly.
+  function transfer(region) {
+    const x = u => 170+80*u;
+    const y = currentRatio => 114-68*currentRatio;
+    const graph = (a,b) => {
+      const points=[];
+      for(let k=0;k<=120;k++){
+        const u=a+(b-a)*k/120;
+        const ratio=Math.abs(u)>=1 ? Math.sign(u) : u*Math.sqrt(2-u*u);
+        points.push((k?'L':'M')+x(u).toFixed(2)+' '+y(ratio).toFixed(2));
+      }
+      return points.join(' ');
+    };
+    const axes=path('M16 114H324m-6 -4 6 4 -6 4M170 207V12m-4 6 4 -6 4 6',C,1.4)+
+      text(180,20,'ΔID = ID1 − ID2',C)+text(324,132,'Vin,diff',C,'end')+
+      path('M20 46H320M20 182H320',muted,1,'3 4')+
+      text(157,40,'+ISS',C,'end')+text(157,198,'−ISS',C,'end')+
+      path('M90 114V182M250 46V114',ACC,1.4,'4 3')+center(90,106,'−VL',ACC)+
+      center(250,132,'+VL',ACC)+text(179,131,'0',C);
+    const ranges={left:[-1.85,-1],center:[-1,1],right:[1,1.85]};
+    let overlay='';
+    if(ranges[region])overlay=path(graph(...ranges[region]),OUT,4);
+    if(region==='center')overlay+=port(90,182,OUT)+port(250,46,OUT);
+    if(region==='limit')overlay=dot(250,46,OUT);
+    if(region==='tangent'){
+      const t=1.24/Math.SQRT2;
+      overlay=path(`M${x(-t)} ${y(-1.36)}L${x(t)} ${y(1.36)}`,OUT,2,'5 4')+
+        text(75,214,'原点切线',OUT,'end');
+    }
+    return axes+path(graph(-1.85,1.85),IN,2.6)+overlay+dot(170,114,region==='origin'?OUT:IN);
+  }
+  add([70],'transfer_origin','匹配 NMOS 差分对 · 平衡点',transfer('origin'),340,226);
+  add([71],'transfer_limit','M2 刚好截止时的差分输入',transfer('limit'),340,226);
+  add([72],'transfer_left','差分输入位于左侧平台',transfer('left'),340,226);
+  add([73],'transfer_center','差分输入位于两截止点之间',transfer('center'),340,226);
+  add([74],'transfer_right','差分输入位于右侧平台',transfer('right'),340,226);
+  add([75],'transfer_tangent','差分电流与原点切线 · 蓝色为平方律曲线',transfer('tangent'),340,226);
+
+  function get(cardId) {
+    return specs[map[cardId]] || null;
+  }
+  function render(cardId,compact=false) {
+    const d=get(cardId);
+    if(!d)return '';
+    if(compact){
+      return `<button type="button" class="card-diag" data-detail="${cardId}" title="查看大图与完整解析">${d.svg}<span class="diag-cap">${d.title}</span></button>`;
+    }
+    return `<figure class="diag-box">${d.svg}<figcaption>${d.title}</figcaption></figure>`;
+  }
+  return {get,render,specs,map};
 })();
 
 /* Tencent Cloud COS V5 Cross-Device Progress Sync (Zero Dependencies) */
