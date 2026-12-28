@@ -1,0 +1,25 @@
+{
+  "name": "模集复习室 · 模拟集成电路设计 A",
+  "short_name": "模集复习室",
+  "description": "模拟集成电路设计 A 期末复习卡、公式对比、自测与跨设备云同步",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#3661f5",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
