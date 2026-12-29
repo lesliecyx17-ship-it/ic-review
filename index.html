@@ -421,6 +421,42 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .primary{padding:8px}
  .toggle{font-size:12px}
 }
+
+/* Handwritten chapter navigation */
+.chapters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 24px 18px}
+.chapters button{min-width:0;padding:12px 13px;border:1px solid var(--edge);border-radius:12px;background:var(--nav);color:var(--ink);text-align:left}
+.chapters button>span{display:flex;align-items:center;justify-content:space-between;gap:3px;color:var(--muted);font-size:12px}
+.chapters small{font-size:12px;font-variant-numeric:tabular-nums}
+.chapters b{display:block;font-size:14px;font-weight:600;margin-top:5px}
+.chapters .later{border-style:dashed;background:transparent;color:var(--muted)}
+.chapters button:hover,.chapters button[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.chapters button[aria-pressed=true] :is(span,b){color:var(--blue)}
+.chapter-heading{display:flex;gap:12px;align-items:center;margin:26px 2px -5px;font-size:17px;font-weight:650;color:var(--ink)}
+.chapter-heading:before{content:"";height:16px;width:4px;background:var(--blue);border-radius:3px}
+.chapter-heading small{color:var(--muted);font-size:13px;font-weight:400}
+.chapter-guide{margin-top:12px;border:1px solid var(--edge);border-radius:12px;padding:0 14px 12px}
+.chapter-guide summary{cursor:pointer;font-size:15px;font-weight:600;line-height:1.5;padding-top:12px}
+.chapter-guide summary small{font-weight:400;margin:3px 0 0 16px}
+.chapter-guide[open] summary{color:var(--blue)}
+.chapter-guide section button{text-align:left}
+@media(max-width:1050px){
+ .chapters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:699px){
+ .chapters{margin:0 0 12px;gap:6px}
+ .chapters button{padding:8px 7px;border-radius:9px}
+ .chapters b{font-size:12px;line-height:1.45;margin-top:3px}
+ .chapters button>span,.chapters small{font-size:11px}
+ .chapter-heading{font-size:15px;margin:17px 0 0;gap:8px}
+ .filter .progress{margin-left:auto}
+ .filter select{max-width:100%;flex:1 0 100%;width:100%}
+ .chapter-guide{padding-inline:10px}
+}
+@media(max-width:399px){
+ .chapters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chapters button{padding:7px 10px}
+ .chapters b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -447,11 +483,13 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  <div class="scope-bar">
   <label for="range">复习范围</label>
   <select id="range">
-   <option value="35">手写 1–35 页 · 电流镜</option>
-   <option value="2835">只看 28–35 页 · 专题 22–31</option>
-   <option value="27">手写 1–27 页 · 差动基础</option>
-   <option value="15">手写 1–15 页 · 源极负反馈</option>
-   <option value="0">完整卡库 · 含后续内容</option>
+   <option value="35">当前进度 · 手写至第 35 页</option>
+   <option value="0">完整卡库 · 五章</option>
+   <optgroup label="按页复习">
+   <option value="2835">差动分析与电流镜 · 选读</option>
+   <option value="27">手写至第 27 页</option>
+   <option value="15">手写至第 15 页</option>
+   </optgroup>
   </select>
   <button id="guide"><span data-i="book"></span>讲义与题号</button>
  </div>
@@ -4050,7 +4088,7 @@ const lessons = [
  ['电流转向与差模跨导','3-2 3-8 3-16 3-17',[70,71,72,73,74,75,102,103,104,105,106]],
  ['输出摆幅与负载电阻','3-8 3-9 3-16 3-17',[61,62,107,108,109,110]],
  ...continuation
-].map(([name,refs,ids],i)=>({no:i+1,name,refs:refs.split(' '),ids,page:i===10?'12–13':String(i+(i<10?2:i<21?4:5))}));
+].map(([name,refs,ids],i)=>({no:i+1,name,refs:refs.split(' '),ids}));
 
 // Only associate a card with the relevant skill, not every problem on the same page.
 // Some questions use more than one circuit or require a separate derivation.
@@ -4126,6 +4164,92 @@ const questionNotes={
  '4-18':'先算第 1 问的各支路直流电流，再求第 2 问的差模半电路增益。',
  '3-17':'题设只忽略尾管的沟道长度调制。'
 };
+
+// Chapter numbers and PDF positions from the handwritten master, including its cover.
+// These never derive from workbook codes, upload batches or lecture pagination.
+const chapters=[
+ {no:2,label:'第二章',name:'MOS 的基本特性',start:2,end:5},
+ {no:3,label:'第三章',name:'单级放大器',start:6,end:23},
+ {no:4,label:'第四章',name:'差动放大器',start:24,end:32},
+ {no:5,label:'第五章',name:'电流镜和偏置技术',start:33,end:41},
+ {no:9,label:'第九章',name:'运算放大器',start:42,end:60}
+];
+const noteChapter=n=>chapters.find(ch=>n>=ch.start&&n<=ch.end);
+const chapterByNo=n=>chapters.find(ch=>ch.no===n);
+const handPages=[
+ '2–3','3–5','3–5','4','5',
+ '8–14','8–9','10–12','13','14','15–16','16–18','18–20','20–21','21–22','21–22','22–23',
+ '24–25','26–27','26–27','27','28','29–30','28、31','30–31','32','27、32',
+ '33–35','34','35','35'
+];
+// Combined lecture, independent of the page ranges in the handwritten original.
+const lecturePages='2 3 4 5 6 7 8 9 10 11 12–13 15 16 17 18 19 20 21 22 23 24 26 27 28 29 30 31 32 33 34 35'.split(' ');
+if(lessons.length!==lecturePages.length||lessons.length!==handPages.length)
+ throw Error('Incomplete page index');
+for(const u of lessons){
+ u.hand=handPages[u.no-1];
+ u.page=lecturePages[u.no-1];
+ u.chapter=noteChapter(parseInt(u.hand,10)).no;
+}
+// Related handwritten pages. Proofs and exam variants can go beyond these pages.
+const cardLocations=new Map();
+function locate(pages,ids){
+ const ch=noteChapter(parseInt(pages,10));
+ for(const id of ids){
+  if(cardLocations.has(id)||!ch)throw Error('Check note location '+id);
+  cardLocations.set(id,{ch,pages});
+ }
+}
+locate('2',[76]);
+locate('2–3',[77,78,79,80]);
+locate('3–4',[81,82,85]);
+locate('4',[32,33,86,87,88,89,90]);
+locate('5',[83,91,92,93,94,95]);
+locate('3–5',[84]);
+locate('8',[1,98]);
+locate('8–9',[2,3,34]);
+locate('10–11',[7]);
+locate('11–12',[96]);
+locate('10–13',[27]);
+locate('13',[4,5,6,28,29,30,31]);
+locate('14',[59,60,97]);
+locate('15',[16,17,19]);
+locate('15–16',[18,20,21,22,23]);
+
+locate('16–17',[8,9,10,11,99]);
+locate('18–19',[12,13]);
+locate('19–20',[14,15,100]);
+locate('20–21',[24,35,36,37]);
+locate('21–22',[25,26,38,39,40,41]);
+locate('22–23',[51]);
+locate('25',[128]);
+locate('25–27',[64,67]);
+locate('26–27',[65,66,68,69,70,71,72,73,74,75,102,106,129]);
+locate('27',[61,62,107,108,109,110]);
+locate('27–28',[103,104,105]);
+locate('28',[111,112]);
+locate('29',[113,114]);
+locate('29–30',[115]);
+locate('28、31',[116,117,118]);
+locate('30–31',[119,120]);
+locate('31',[121,122,123]);
+locate('32',[42,45,46,124,125,126,134,145]);
+locate('27、32',[43,44,127]);
+locate('33–34',[130]);
+locate('35',[131,132,137,138,139,140,141,142,143,144]);
+locate('34',[133,135]);
+cardLocations.set(136,{ch:chapterByNo(5),pages:''});
+// Existing cards outside the prepared lecture have a chapter, but no invented page.
+for(const [no,ids] of [[3,[101]],[5,[47,48,49,50,63]],[9,[52,53,54,55,56,57,58]]]){
+ for(const id of ids)cardLocations.set(id,{ch:chapterByNo(no),pages:''});
+}
+for(const c of cards){
+ const loc=cardLocations.get(c.id);
+ if(!loc)throw Error('Missing chapter for '+c.id);
+ Object.assign(byCard.get(c.id),loc);
+}
+const chapterTitle=ch=>ch.label+'　'+ch.name;
+const unitPages=u=>'关联手写第 '+u.hand+' 页 · 合订讲义第 '+u.page+' 页';
 
 const icons={
  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
@@ -5138,13 +5262,11 @@ const cosSync=(()=>{
 
 const $=s=>document.querySelector(s);
 const modal=$('#modal'), query=$('#query'), main=$('#workspace');
-const sections=[...new Set(cards.map(c=>c.tag[1]))];
-const sectionNames=sections.map((s,i)=>['基本共源级 CS','共漏级 CD','共栅级 CG','源极负反馈共源级','共源共栅级','有源负载与输出摆幅','共源共栅偏置与摆幅','差分级有源负载','套筒式、折叠式与增益提升','增益变式与反推负载','NMOS 差分对','PMOS 差分对','大信号传输'][i]||s);
 let scope=read('scope',35);
 if(!Number.isInteger(scope)||!Object.hasOwn(scopes,scope))scope=35;
 const unitVisible=u=>u.no<=scopes[scope]&&(scope!==2835||u.no>=22);
 const activeUnits=()=>lessons.filter(unitVisible);
-const firstUnit=id=>byCard.get(id).units.find(u=>unitVisible(u)&&section===100+u.no)||byCard.get(id).units.find(unitVisible);
+const firstUnit=id=>byCard.get(id).units.find(unitVisible);
 const inScope=id=>!scope||byCard.get(id).units.some(unitVisible);
 const inBook=key=>!scope||activeUnits().some(u=>u.refs.includes(key));
 const links=id=>byCard.get(id).refs.filter(inBook);
@@ -5154,7 +5276,7 @@ const unitName=u=>String(u.no).padStart(2,'0')+' · '+u.name;
 function updateScope(){
  $('#range').value=scope;
  $('#cardCount').textContent=cards.filter(c=>inScope(c.id)).length+' 张记忆卡';
- $('#sectionCount').textContent=scope?activeUnits().length+' 个讲义专题':sections.length+' 个专题';
+ $('#sectionCount').textContent=chapters.length+' 章笔记';
  $('#topicCount').textContent=topics.filter(shownTopic).length+' 组对比';
  if(!shownTopic(topics[topic]))topic=topics.findIndex(shownTopic);
 }
@@ -5177,18 +5299,23 @@ function cardGuide(c){
  const units=data.units.filter(unitVisible);
  const keys=links(c.id);
  if(!units.length&&!keys.length)return '';
- return '<div class="guide-links">'+units.map(u=>'<button data-unit="'+u.no+'">讲义第 '+u.page+' 页 · '+u.name+' ›</button>').join('')+
+ return '<div class="guide-links">'+units.map(u=>'<button data-unit="'+u.no+'">'+unitPages(u)+' · '+u.name+' ›</button>').join('')+
  (keys.length?'<small>练习册相关题 · 点题号查看关联卡片</small>'+keys.map(k=>'<button data-exam="'+k+'">'+paper(k)+'</button>').join(''):'<small>讲义要点，未单独匹配试题</small>')+'</div>';
 }
 function openGuide(){
  quiz=null;
  const units=activeUnits();
  const total=new Set(units.flatMap(u=>u.refs)).size;
+ const selected=section>100?lessons[section-101].chapter:section;
  show('<div class="dialogbar"><b>讲义与题号</b>'+closeBtn+'</div><div class="dialogbody guide">'+
- '<p>手写笔记 '+(scope===2835?'28–35':'1–'+(scope||35))+' 页 · '+units.length+' 个专题 · '+total+' 道关联练习</p>'+
- '<p>点专题看卡片，点题号查卷别和练习册 PDF 页码。★ 沿用题册的「新发重点」。综合题可关联多个专题。</p>'+
- units.map(u=>'<section><button data-unit="'+u.no+'">'+unitName(u)+' ›</button><small>讲义第 '+u.page+' 页 · '+u.ids.length+' 张卡</small>'+
- examChips(u.refs)+'</section>').join('')+'</div>');
+ '<p>'+(scope===2835?'合订讲义第 26–35 页':'手写笔记至第 '+(scope||35)+' 页')+' · '+total+' 道关联练习</p>'+
+ '<p>手写页码从封面算起。合订讲义单独编号，点题号可查练习册 PDF 页码。★ 为题册标注的重点。</p>'+
+ chapters.map(ch=>{
+  const items=units.filter(u=>u.chapter===ch.no);
+  if(!items.length)return '';
+  return '<details class="chapter-guide" '+(selected===ch.no?'open':'')+'><summary>'+chapterTitle(ch)+'<small>手写第 '+ch.start+'–'+ch.end+' 页'+(ch.end>(scope||35)?' · 当前至手写第 '+(scope||35)+' 页':'')+'</small></summary>'+
+   items.map(u=>'<section><button data-unit="'+u.no+'">'+unitName(u)+' ›</button><small>'+unitPages(u)+' · '+u.ids.length+' 张卡</small>'+examChips(u.refs)+'</section>').join('')+'</details>';
+ }).join('')+'</div>');
 }
 function openIndex(key,unit){
  if(modal.open)modal.close();
@@ -5198,11 +5325,11 @@ function openIndex(key,unit){
  render();scrollTo(0,0);
 }
 function indexInfo(q,unit){
- if(unit)return '<div class="exam-info">讲义第 '+unit.page+' 页 · '+unit.name+examChips(unit.refs)+'</div>';
+ if(unit)return '<div class="exam-info">'+unitPages(unit)+' · '+unit.name+examChips(unit.refs)+'</div>';
  if(!Object.hasOwn(workbook,q)||!inBook(q))return '';
  const units=activeUnits().filter(u=>u.refs.includes(q));
  return '<div class="exam-info">'+paper(q)+(questionNotes[q]?'<p>'+questionNotes[q]+'</p>':'')+
- '<div class="exam-chips">'+units.map(u=>'<button data-unit="'+u.no+'">讲义第 '+u.page+' 页 · '+u.name+'</button>').join('')+'</div></div>'
+ '<div class="exam-chips">'+units.map(u=>'<button data-unit="'+u.no+'">'+unitPages(u)+' · '+u.name+'</button>').join('')+'</div></div>'
 }
 $('#range').onchange=e=>{
  scope=Number(e.target.value);save('scope',scope);
@@ -5419,7 +5546,7 @@ function star(id){
 }
 function normal(s){return s.toLowerCase().replace(/[\s{}\\_$，,·]/g,'')}
 function match(c,terms){
- const str=normal([c.id,...c.tag.slice(0,2),...links(c.id),...byCard.get(c.id).units.filter(unitVisible).map(u=>u.name),c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol,...(t.aliases||[])])].join(' '));
+ const str=normal([c.id,chapterTitle(byCard.get(c.id).ch),c.tag[1],...links(c.id),...byCard.get(c.id).units.filter(unitVisible).map(u=>u.name),c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol,...(t.aliases||[])])].join(' '));
  return terms.every(t=>/^#\d+$/.test(t)?c.id===Number(t.slice(1)):/^\d+-\d+$/.test(t)?links(c.id).includes(t):str.includes(t))
 }
 function toggle(state,label){
@@ -5454,8 +5581,9 @@ function renderCompare(){
 }
 function source(c){
  const data=byCard.get(c.id),unit=firstUnit(c.id),keys=links(c.id);
- const refs=keys.length?'关联 '+keys.map(v=>'<span class="code-ref">'+v+'</span>').join('、'):'讲义要点';
- return '<span class="source">#'+String(c.id).padStart(2,'0')+'<i></i>'+ (scope&&unit?'讲义 p.'+unit.page+' · '+unit.name:sectionNames[sections.indexOf(c.tag[1])])+'<i></i>'+(c.id===101?'拓展题':refs)+'</span>'
+ const refs=keys.length?'题册 '+keys.map(v=>'<span class="code-ref">'+v+'</span>').join('、'):(unit?'讲义要点':'拓展题');
+ const hand=data.pages?'相关手写第 '+data.pages+' 页':unit?'讲义补充':'拓展卡';
+ return '<span class="source">#'+String(c.id).padStart(2,'0')+'<i></i>'+data.ch.label+' · '+hand+'<i></i>'+refs+'</span>'
 }
 function answer(c){return '<div class="answer">'+rich(c.a).replace('条件：','<br><span class="dim">条件</span>　')+'</div>'}
 function showCard(c){
@@ -5466,25 +5594,59 @@ function showCard(c){
  '<button class="master '+(learned.has(c.id)?'done':'')+'" data-master="'+c.id+'">'+icon('check',16)+(learned.has(c.id)?'已掌握':'标为掌握')+'</button></div></article>'
 }
 let weak=false;
+function chapterNav(base,selected){
+ const button=(ch,n)=>{
+  const id=ch?ch.no:-1, current=id===selected;
+  const pending=ch&&!cards.some(c=>inScope(c.id)&&byCard.get(c.id).ch===ch);
+  return '<button type="button" data-chapter="'+id+'" aria-pressed="'+current+'" class="'+(pending?'later':'')+'">'+
+    '<span>'+(ch?ch.label:'全部')+'<small>'+(pending?'范围外':n+' 张')+'</small></span>'+
+    '<b>'+(ch?ch.name:'全部章节')+'</b></button>';
+ };
+ return '<div class="chapters" role="group" aria-label="按手写章节筛选">'+button(null,base.length)+
+  chapters.map(ch=>button(ch,base.filter(c=>byCard.get(c.id).ch===ch).length)).join('')+'</div>';
+}
+function chapterList(filtered,selected){
+ return chapters.map(ch=>{
+   const part=filtered.filter(c=>byCard.get(c.id).ch===ch);
+   if(!part.length)return '';
+   return (selected===-1?'<h3 class="chapter-heading">'+chapterTitle(ch)+'<small>'+part.length+' 张</small></h3>':'')+
+    '<div class="cardlist">'+part.map(showCard).join('')+'</div>';
+ }).join('');
+}
 function renderCards(){
  const q=query.value.trim(), terms=q.split(/\s+/).map(normal);
  const unit=section>100?lessons[section-101]:null;
+ const selected=unit?unit.chapter:section;
+ const ch=chapterByNo(selected);
  const base=cards.filter(c=>inScope(c.id)&&(q?match(c,terms):mode!=='stars'||stars.has(c.id)));
- if(scope)base.sort((a,b)=>byCard.get(a.id).units.find(unitVisible).no-byCard.get(b.id).units.find(unitVisible).no);
- const extra=c=>c.tag[0]==='模集讲义补充';
- const group=base.filter(c=>unit?unit.ids.includes(c.id):section===-1||(section===-2?extra(c):sections[section]===c.tag[1]));
+ // A card shared between topics appears only once, in its handwritten chapter.
+ const position=c=>{
+   const {ch,pages}=byCard.get(c.id);
+   return ch.no*100000+(parseInt(pages,10)||99)*1000+c.id;
+ };
+ base.sort((a,b)=>position(a)-position(b));
+ const group=base.filter(c=>unit?unit.ids.includes(c.id):!ch||byCard.get(c.id).ch===ch);
  const filtered=group.filter(c=>!weak||!learned.has(c.id));
  list=filtered.map(c=>c.id);
- const options=scope?activeUnits().map(u=>[100+u.no,unitName(u),base.filter(c=>u.ids.includes(c.id)).length]).filter(x=>x[2]):sections.map((s,i)=>[i,sectionNames[i],base.filter(c=>c.tag[1]===s).length]).filter(x=>x[2]);
- const extraCount=base.filter(extra).length;
- if(!scope&&unit)options.unshift([section,unitName(unit),unit.ids.length]);
- if(!scope&&extraCount)options.unshift([-2,'讲义补充 · 1–27 页',extraCount]);
- options.unshift([-1,'全部专题',base.length]);
+ const options=ch?activeUnits().filter(u=>u.chapter===selected&&
+  (u===unit||base.some(c=>u.ids.includes(c.id)&&byCard.get(c.id).ch===ch))):[];
+ const sub=options.length?'<select aria-label="本章知识点" id="filter"><option value="'+selected+'">全章知识点</option>'+
+   options.map(u=>'<option value="'+(100+u.no)+'" '+(unit===u?'selected':'')+'>'+u.name+'</option>').join('')+'</select>':'';
  const indexed=Object.hasOwn(workbook,q)&&inBook(q);
  const shortcut=q?topics.findIndex(t=>shownTopic(t)&&[t.symbol,t.name,...(t.aliases||[])].some(s=>normal(s)===normal(q))):-1;
- return '<section class="panel library"><div class="bar"><h2>'+(q?'搜索结果':mode==='stars'?'我的收藏':'全部卡片')+'<span class="count">'+list.length+' 张</span></h2><div class="controls">'+toggle(hideA,'遮住答案')+(list.length?practice():'')+'</div></div><div class="filter"><select aria-label="筛选专题" id="filter">'+options.map(([i,name,n])=>'<option value="'+i+'" '+(section===i?'selected':'')+'>'+name+' ('+n+')</option>').join('')+'</select><label><input type="checkbox" id="weak" '+(weak?'checked':'')+'>只看未掌握</label><span class="progress">已掌握 '+group.filter(c=>learned.has(c.id)).length+' / '+group.length+'</span></div>'+
- indexInfo(q,unit)+(shortcut>=0?'<button class="shortcut" data-goto="'+shortcut+'">'+icon('cols',16)+' 查看「'+topics[shortcut].name+'」对比表 '+icon('right',16)+'</button>':'')+'</section>'+
- (list.length?'<div class="cardlist">'+filtered.map(showCard).join('')+'</div>':'<div class="empty panel">'+icon(q?'search':'cards',34)+'<h3>'+(weak?'没有符合条件的未掌握卡片':indexed?'这道练习暂未单独配卡':q?'没有找到相关卡片':section!==-1?'该专题暂无卡片':'还没有收藏')+'</h3><p>'+(indexed?'可按上面的页码翻原题，或点讲义专题复习相关内容。':q?'试试 Rout、共源级、2-8 或 #10':'点击星标即可把重点放到这里。')+'</p><button class="primary" data-nav="cards">查看全部卡片</button></div>')
+ const unavailable=ch&&!cards.some(c=>inScope(c.id)&&byCard.get(c.id).ch===ch);
+ const head='<section class="panel library"><div class="bar"><h2>'+(q?'搜索结果':mode==='stars'?'我的收藏':'全部卡片')+'<span class="count">'+list.length+' 张</span></h2><div class="controls">'+toggle(hideA,'遮住答案')+(list.length?practice():'')+'</div></div>'+
+   chapterNav(base,selected)+'<div class="filter">'+sub+'<label><input type="checkbox" id="weak" '+(weak?'checked':'')+'>只看未掌握</label><span class="progress">已掌握 '+group.filter(c=>learned.has(c.id)).length+' / '+group.length+'</span></div>'+
+   indexInfo(q,unit)+(shortcut>=0?'<button class="shortcut" data-goto="'+shortcut+'">'+icon('cols',16)+' 查看「'+topics[shortcut].name+'」对比表 '+icon('right',16)+'</button>':'')+'</section>';
+ if(list.length){
+  if(!unit)return head+chapterList(filtered,selected);
+  const related=filtered.filter(c=>byCard.get(c.id).ch!==ch);
+  return head+chapterList(filtered.filter(c=>byCard.get(c.id).ch===ch),selected)+
+   (related.length?'<h3 class="chapter-heading">跨章关联</h3>'+chapterList(related,selected):'');
+ }
+ if(unavailable)return head+'<div class="empty panel"><h3>'+chapterTitle(ch)+'</h3><p>手写第 '+ch.start+'–'+ch.end+' 页，当前复习范围未包含本章。</p><button class="primary" data-expand="'+selected+'">切到完整卡库查看本章</button></div>';
+ const msg=weak?'没有符合条件的未掌握卡片':indexed&&!base.length?'这道练习暂未单独配卡':q?'没有找到相关卡片':ch?'本章暂无符合条件的卡片':'还没有收藏';
+ return head+'<div class="empty panel">'+icon(q?'search':'cards',34)+'<h3>'+msg+'</h3><p>'+(indexed?'可按上面的题册页码翻原题，或点知识点复习相关内容。':q?'试试 Rout、共源级、2-8 或 #10':'点击星标即可把重点放到这里。')+'</p><button class="primary" data-nav="cards">查看全部卡片</button></div>';
 }
 function fit(){
  const boxes=[...document.querySelectorAll((modal.open?'dialog ':'')+':is(.eq,.blockmath,.inline)')];
@@ -5553,6 +5715,15 @@ document.addEventListener('click',e=>{
  if(!btn)return;
  const d=btn.dataset;
  if('nav'in d){e.preventDefault();navigate(d.nav)}
+ else if('chapter'in d||'expand'in d){
+  if('expand'in d){
+   scope=0;save('scope',0);mode='cards';query.value='';weak=false;
+   document.body.classList.remove('search-open');
+   try{history.replaceState(null,'','#cards')}catch{}
+  }
+  section=Number(d.chapter||d.expand);revealed.clear();pin=0;render();
+  if(main.getBoundingClientRect().top<0)main.scrollIntoView();
+ }
  else if('unit'in d)openIndex('',+d.unit);
  else if('exam'in d)openIndex(d.exam);
  else if('topic'in d)switchTopic(+d.topic);
