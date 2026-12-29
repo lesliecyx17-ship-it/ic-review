@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'ic-review-v6';
+const CACHE = 'ic-review-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

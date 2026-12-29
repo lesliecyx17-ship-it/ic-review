@@ -201,7 +201,7 @@ aside{position:sticky;top:18px}
 .card-diag{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:10px 10px 8px;border-radius:12px;background:var(--nav);border:1px solid var(--edge);color:var(--ink);transition:border-color .15s,background .15s}
 .card-diag:hover{border-color:var(--blue);background:var(--soft);color:var(--ink)}
 .card-diag .diag-svg{width:100%;max-width:320px;max-height:220px;height:auto;display:block}
-.card-diag [data-topology=swing_design]{max-height:370px}
+.card-diag [data-topology=bias_tree],.card-diag [data-topology=swing_design]{max-height:370px}
 .diag-cap{font-size:12px;color:var(--muted);font-weight:500}
 .diag-box{margin:0 0 16px;padding:14px 12px 10px;border-radius:14px;background:var(--nav);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
 .diag-box .diag-svg{width:100%;max-width:428px;height:auto;display:block}
@@ -447,6 +447,8 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  <div class="scope-bar">
   <label for="range">复习范围</label>
   <select id="range">
+   <option value="35">手写 1–35 页 · 电流镜</option>
+   <option value="2835">只看 28–35 页 · 专题 22–31</option>
    <option value="27">手写 1–27 页 · 差动基础</option>
    <option value="15">手写 1–15 页 · 源极负反馈</option>
    <option value="0">完整卡库 · 含后续内容</option>
@@ -3228,7 +3230,7 @@ const cards = [
       "差分级中的有源负载",
       "真题3-14"
     ],
-    "q": "对称 NMOS 差分对上方的 PMOS 负载 M3 栅压固定，源极经 $R_1$ 接电源，$\\gamma=0$。求双端差模增益幅值。",
+    "q": "对称 NMOS 差分对上方的 PMOS 负载 M3 栅压固定，源极经 $R_1$ 接电源，另一侧 $R_2=R_1$，$\\gamma=0$。求双端差模增益幅值。",
     "a": "$R_{上}=r_{o3}+R_1+g_{m3}r_{o3}R_1$，$|A_d|=g_{m1}(r_{o1}\\parallel R_{上})$。M3 源极会动，不能只留 $r_{o3}$。"
   },
   {
@@ -3763,6 +3765,132 @@ const topics = [
   );
 }
 
+// Handwritten notes 28–35. Page 25 is the index in the combined lecture.
+const continuation = [
+ ['差模半边电路与跨接电阻','3-1 3-2 3-3 3-8 3-14 3-15',[111,112,46,105,51]],
+ ['源极负反馈与尾电阻','3-7 3-11 3-12 3-13',[113,114,115]],
+ ['跨导失配时的差模增益','3-2 3-10',[116,117,118]],
+ ['共模转差模与共模抑制比','3-7 3-11 3-12 3-13',[119,120,121,122,123]],
+ ['MOS 负载的差模增益','3-3 3-14 3-15 3-18 3-19 3-20 4-18',[42,145,45,46,124,125,126,134]],
+ ['有源负载的输出摆幅','3-5 3-6 3-18 3-19 3-20',[43,44,127,128,129,109]],
+ ['基本电流镜与尺寸比','4-1 4-4 4-6 4-18',[130,131,132]],
+ ['多支路偏置与电流放大','4-1 4-2 4-18',[133,134,135,136]],
+ ['共源共栅电流镜与偏置范围','4-3 4-10 4-12',[137,138,139,140]],
+ ['自偏置电流镜与电压余度','4-3 4-4 4-6 4-10',[141,142,143,144]]
+];
+{
+ const R=String.raw;
+ function add(id,q,a){
+   const unit=continuation.find(u=>u[2].includes(id));
+   if(id!==cards.length+1||!unit)throw Error('Check lecture card '+id);
+   cards.push({id,tag:['差动分析与电流镜',unit[0],'讲义要点'],q,a});
+ }
+ add(111,R`匹配差动对为什么能切半？公共源点 $P$ 的直流电压也为零吗？`,
+ R`纯差模时两栅分别加 $+v_d/2$ 和 $-v_d/2$。交换左右，激励反号，公共点仍是同一点。由线性叠加，$v_P=-v_P=0$，只有交流分量为零。半边为共源级，负载等效为 $R_H=R_D\parallel r_o$ 时，$$v_{o1}/v_d=-g_m R_H/2$$$$A_{DM}=(v_{o1}-v_{o2})/v_d=-g_m R_H$$两漏间差模电阻为 $2R_H$。`);
+ add(112,R`只驱动左栅，右栅交流接地，能直接把公共源点当虚地吗？`,
+ R`不能。先分解成差模和共模。$$(v,0)=(v/2,-v/2)+(v/2,v/2)$$对称电路只有第一项保证公共源点为交流虚地。第二项会使源点移动，右管的栅源电压也会变化。若左右跨导失配，纯差模也应先列源点电流方程。`);
+ add(113,R`每只输入管源极各串 $R_S$，纯差模时等效跨导和双端增益怎样变？`,
+ R`对称时两只电阻的公共端为虚地。忽略体效应和沟道调制，$i_1=g_m(v_d/2-i_1R_S)$，$i_2=-i_1$。$$G_m=\frac{i_1-i_2}{v_d}=\frac{g_m}{1+g_mR_S}$$$$A_{DM}=-G_mR_D$$强负反馈时增益约为 $-R_D/R_S$，线性度提高。每侧直流压降 $I_{SS}R_S/2$ 会抬高输入共模下限。`);
+ add(114,R`两侧各有 $R_S$，差动对完全转向需要多大的差分输入？`,
+ R`匹配长沟道平方律，尾电流恒定，忽略体效应和沟道调制。令平衡时每管过驱动为 $V_{OD0}$。一侧刚截止时，另一侧流过全部尾电流，过驱动变成 $\sqrt2 V_{OD0}$，两源电位相差 $I_{SS}R_S$。$$|V_{in,diff}|=\sqrt2 V_{OD0}+I_{SS}R_S$$这是完全转向边界，线性工作需留余量。`);
+ add(115,R`匹配差动对只有公共尾阻 $R_{SS}$。两栅同时升高，为什么半边用 $2R_{SS}$？`,
+ R`忽略输入管体效应和沟道调制。每侧增量为 $i$，尾阻流过 $2i$，故 $v_P=2iR_{SS}$。由 $i=g_m(v_{cm}-v_P)$ 得平均输出增益$$\frac{v_{o,CM}}{v_{cm}}=-\frac{g_mR_D}{1+2g_mR_{SS}}$$当 $2g_mR_{SS}\gg1$，约为 $-R_D/(2R_{SS})$。合并两支路也可用 $2g_m$、$R_D/2$ 和原尾阻。两输出同向等量，差为零。`);
+ add(116,R`跨导失配时，叠加法证明的第一步怎样列公共源点方程？`,
+ R`设 $g_i=g_{mi}$，忽略体效应和沟道调制。由 $i_k=g_k(v_k-v_P)$，尾阻电流等于两支路之和。$$v_P/R_{SS}=g_1(v_1-v_P)+g_2(v_2-v_P)$$$$D=1+(g_1+g_2)R_{SS}$$$$v_P=\frac{R_{SS}(g_1v_1+g_2v_2)}D$$即使 $v_1=-v_2$，只要跨导不相等，有限正尾阻上的交流电压就不一定为零。`);
+ add(117,R`3-10 要求用叠加原理。两次分别将一端输入置零，差分输出各是多少？`,
+ R`设 $g_i=g_{mi}$，$D=1+(g_1+g_2)R_{SS}$，忽略体效应和沟道调制。始终取 $v_{od}=-R_D(i_1-i_2)$。① 令 $v_2=0$，代入 $v_P=R_{SS}g_1v_1/D$，保留 $i_2=-g_2v_P$。$$v_{od}^{(1)}=-\frac{R_Dg_1(1+2g_2R_{SS})}D v_1$$② 令 $v_1=0$，交换下标，输出方向保持左减右。$$v_{od}^{(2)}=+\frac{R_Dg_2(1+2g_1R_{SS})}D v_2$$`);
+ add(118,R`叠加两次响应后，失配差动对的双端差模增益是多少？怎样验算系数 4？`,
+ R`设 $g_i=g_{mi}$，忽略体效应和沟道调制。将 $v_1=v_d/2$、$v_2=-v_d/2$ 代入两次响应，相加再除以 $v_d$。两项各贡献 $2g_1g_2R_{SS}$。$$A_{DM}=-\frac{R_D}{2}\frac{g_1+g_2+4g_1g_2R_{SS}}{1+(g_1+g_2)R_{SS}}$$匹配时化为 $-g_mR_D$。理想尾源时化为 $-2g_1g_2R_D/(g_1+g_2)$。题目求幅值时再取绝对值。`);
+ add(119,R`两栅同加 $v_{cm}$，跨导和负载都可失配。怎样从源点方程推出双端共模转差模增益？`,
+ R`忽略输入管体效应和沟道调制，记 $D=1+(g_{m1}+g_{m2})R_{SS}$。由 $v_P/R_{SS}=i_1+i_2$ 得$$v_{cm}-v_P=v_{cm}/D,\quad i_k=g_{mk}v_{cm}/D$$各端输出为 $-i_kR_{Dk}$，左减右得$$A_{CM\to DM}=\frac{g_{m2}R_{D2}-g_{m1}R_{D1}}D$$完全匹配时同向扰动抵消，故双端输出能抑制共模电源噪声。`);
+ add(120,R`只失配跨导，或只失配负载，双端共模转换增益的幅值分别怎样写？`,
+ R`忽略输入管体效应和沟道调制。用 $\Delta$ 表示两侧参数差的绝对值。仅跨导不同，负载同为 $R_D$，$$|A_{CM\to DM}|=\frac{\Delta g_m R_D}{1+(g_{m1}+g_{m2})R_{SS}}$$仅负载不同，跨导同为 $g_m$，$$|A_{CM\to DM}|=\frac{g_m\Delta R_D}{1+2g_mR_{SS}}$$两种失配同时存在时先带符号相减。`);
+ add(121,R`3-12 上面两只电流源、下面一只尾管 M5。分子和分母分别代哪只电阻？`,
+ R`两栅同加 $v_{cm}$。上方两电流源各自的内阻记为 $R_D$，题干也写作 $R_{SS}$。M5 栅源交流接地，实际尾阻为 $r_{o5}$。忽略输入管体效应和沟道调制。$$v_{cm}-v_P=\frac{v_{cm}}{1+(g_{m1}+g_{m2})r_{o5}}$$乘以跨导差和上方负载，得到$$|A_{CM}|=\frac{|g_{m1}-g_{m2}|R_D}{1+(g_{m1}+g_{m2})r_{o5}}$$`);
+ add(122,R`3-13 把 M5 换成尾电阻。怎样用电流增量证明共模转差模增益？`,
+ R`上方每个电流源的内阻为 $R_D$，尾阻为 $R_{SS}$。忽略输入管体效应和沟道调制。$$i_k=g_{mk}(v_{cm}-v_P),\quad v_P=(i_1+i_2)R_{SS}$$$$i_1-i_2=\frac{(g_{m1}-g_{m2})v_{cm}}{1+(g_{m1}+g_{m2})R_{SS}}$$再乘 $-R_D$ 得双端输出。除以 $v_{cm}$ 后取绝对值，即为题设共模增益幅值。`);
+ add(123,R`双端输出的 CMRR 用哪个共模增益？怎样换成分贝？`,
+ R`分子和分母都取左漏减右漏。$$\mathrm{CMRR}=\left|\frac{A_{DM}}{A_{CM\to DM}}\right|$$$$\mathrm{CMRR}_{dB}=20\log_{10}\mathrm{CMRR}$$小失配、忽略体效应和沟道调制，取平均参数。仅跨导失配时约为 $(1+2g_mR_{SS})g_m/\Delta g_m$，仅负载失配时约为 $(1+2g_mR_{SS})R_D/\Delta R_D$。完全匹配时理想双端抑制比趋于无穷。单端输出须按同一端重算两种增益。`);
+ add(124,R`对称差动对的 PMOS 负载分别栅漏短接。与固定栅压相比，半边多出什么？`,
+ R`纯差模下每侧负载的栅极跟随本侧输出，源、体接电源。二极管连接多出电导 $g_{m3}$。$$R_H=r_{o1}\parallel r_{o3}\parallel(1/g_{m3})$$$$A_{DM}=-g_{m1}R_H\approx-g_{m1}/g_{m3}$$近似要求 $g_{m3}(r_{o1}\parallel r_{o3})\gg1$。若只承担原电流的 $\alpha$ 倍，固定尺寸下 $g_{m3}$ 变为原来的 $\sqrt{\alpha}$ 倍。`);
+ add(125,R`两只等值电阻在输出间串联，PMOS 共栅接中点 N。纯差模时半边取多少？`,
+ R`匹配且低频栅极电流可忽略时，$v_N=(v_{o1}+v_{o2})/2=0$。负载栅源电压增量为零，每侧保留一整只 $R_1=R_2$。$$R_H=r_{o1}\parallel r_{o3}\parallel R_1$$$$A_{DM}=-g_{m1}R_H$$若只画一只跨接两输出的电阻 $R$，才对半取 $R/2$。纯共模时两输出等电位，跨接支路无电流。`);
+ add(126,R`吉尔伯特单元中，两组差动对交叉接到同一对输出，什么时候差模电流抵消？`,
+ R`令每组未交叉前的左、右支路电流之差为 $\Delta i_A$、$\Delta i_B$。第二组交换输出后，差模电流为 $\Delta i_A-\Delta i_B$。两组匹配、输入相同、尾电流相等时两项相消。改变两组尾电流的分配，就会改变净差模跨导。`);
+ add(127,R`固定栅压有源负载，已知单端饱和区间 $[V_L,V_H]$。能直接把区间宽度当最大单端峰值吗？`,
+ R`先检查尾源工作且 $V_Q$ 落在区间内。两输出等幅反相时，$$a_{\max}=\min(V_H-V_Q,V_Q-V_L)$$$$V_{pp,单端}=2a_{\max},\quad V_{pp,差分}=4a_{\max}$$只有静态点居中时，单端峰峰值才达到 $V_H-V_L$，双端峰峰值为其两倍。未给静态点时先写区间，并注明居中条件。`);
+ add(128,R`3-5 的两个 NMOS 源极直接接地。共模输入升高为什么可能失真？`,
+ R`这是无尾源的伪差分结构。饱和区内 $V_{GS}$ 升高使支路电流增大，$V_Q=V_{DD}-I_DR_D$ 降低，同时饱和下限 $V_{in,CM}-V_{THn}$ 升高。两者靠近，低端余量变小，继续升高可能进入三极管区。不能套用恒尾流的结论。`);
+ add(129,R`3-6 有理想尾源。提高输入共模电平，差模增益、静态输出和摆幅下限怎样变？`,
+ R`匹配、两管饱和、$\lambda=\gamma=0$。每侧仍流过 $I_{SS}/2$，故 $g_m$、$A_{DM}=-g_mR_D$ 和 $V_Q=V_{DD}-I_{SS}R_D/2$ 不变。NMOS 饱和下限 $V_{in,CM}-V_{THn}$ 升高，低端余量减小。若另有电流转向限制，实际下限取两者较大值。`);
+ add(130,R`基本 NMOS 电流镜如何由参考支路建立偏置？输出电流和最低输出电压是多少？`,
+ R`电阻分压偏置会传递电源扰动。电流镜用 M1 栅漏短接建立 $V_X=V_{GS1}$。两管同工艺、同阈值、共栅共源且饱和，忽略沟道调制，$$n=\frac{(W/L)_2}{(W/L)_1},\quad I_{out}=nI_{REF}$$$$V_{out,\min}=V_{OD2}$$输出管尺寸翻倍，电流翻倍。PMOS 镜用电流幅值，源极接电源时上限为 $V_{DD}-V_{ODp}$。`);
+ add(131,R`用相同单元管实现 2.5 倍、半倍电流镜，参考端和输出端分别并几只？`,
+ R`同类管共栅共源，参考端栅漏短接，各组内并联，饱和且忽略沟道调制。$$I_{out}/I_{REF}=N_{out}/N_{ref}$$2.5 倍用左 2 右 5，半倍用左 2 右 1。串联支路电流相同。两只同尺寸共栅长沟道管串联，在忽略体效应和沟道调制时，可近似按沟长加倍处理。`);
+ add(132,R`考虑沟道长度调制，为什么输出电压比参考节点高时，NMOS 镜电流偏大？`,
+ R`两管饱和、同阈值、同 $\lambda>0$，源极接地，尺寸比为 $n$。$$\frac{I_{out}}{I_{REF}}=n\frac{1+\lambda V_{out}}{1+\lambda V_X}$$因此 $V_{out}>V_X$ 时比理想值大。参考电流固定时 $R_{out}\simeq r_{o2}$。若 $V_{out}<V_{OD2}$，应改用三极管区模型。`);
+ add(133,R`4-18 的参考电流为 $100\,\mu A$。先追哪两组共栅线？怎样算 M3 到 M7 的电流？`,
+ R`忽略直流镜像误差。下方参考管 M0 为 1 倍，M7 为 5 倍，偏置支路为 2 倍。$$I_7=500\,\mu A,\quad I_1=I_2=250\,\mu A$$上方 PMOS 镜为 1∶1，故 $I_5=I_6=200\,\mu A$。每侧节点列电流守恒，$$I_3=I_4=I_7/2-I_5=50\,\mu A$$一般式为 $I_T=k_TI_{REF}$、$I_B=mk_BI_{REF}$，需满足 $0<I_B<I_T/2$。`);
+ add(134,R`二极管连接的 M3 与固定偏置 M5 并联分流，半边等效电阻和双端差模增益怎样算？`,
+ R`纯差模下半边为共源级。M3 栅漏短接，M5 栅压固定。$$R_H=r_{o1}\parallel r_{o3}\parallel(1/g_{m3})\parallel r_{o5}$$$$A_{DM}=-g_{m1}R_H$$4-18 中 M1、M3、M5 分别按 $250,50,200\,\mu A$ 计算，$R_H\approx3.06\,k\Omega$，增益约 $-3.54$。M3 只承担原电流的五分之一，$1/g_{m3}$ 增至原来的 $\sqrt5$ 倍。`);
+ add(135,R`单只 NMOS 驱动 PMOS 电流镜，右支路接 $R_L$ 到地。电压增益为什么为正？`,
+ R`输入电压上升，M1 漏电流增加，M2 的栅漏电位下降。两只 PMOS 的 $V_{SG}$ 同时增大，M3 向负载供给更多电流。各管饱和，忽略沟道调制，$$A_v\simeq+g_{m1}\frac{(W/L)_3}{(W/L)_2}R_L$$若右边还有差动输入管，输出电流要再计入该支路的贡献。`);
+ add(136,R`4-2 图中如何认出有源电流镜负载的差动放大器？输出从哪里取？`,
+ R`M1、M2 共用 M5 提供的尾电流。左上 PMOS M3 栅漏短接，M4 与它共栅共源，复制左侧信号电流。右侧 M2 和 M4 的公共漏极为单端输出。两支路都贡献交流电流。本题只需辨认结构。`);
+ add(137,R`只在 NMOS 镜输出支路加共栅管 M3，怎样选 $V_b$ 减小静态误差？输出扰动怎样传到 Y？`,
+ R`令 $V_Y=V_b-V_{GS3}=V_X$，使 M2、M1 漏压匹配。栅偏置交流固定，M3 体接地，$$R_{out}=r_{o2}+r_{o3}+(g_{m3}+g_{mb3})r_{o2}r_{o3}$$$$\frac{\Delta V_Y}{\Delta V_{out}}=\frac{r_{o2}}{R_{out}}\approx\frac1{g_{m3}r_{o3}}$$末式忽略体效应且乘积项占主导。校准直流漏压和增大输出电阻分别减小静态误差与电流波动。`);
+ add(138,R`4-12 两侧共用偏压。先怎样求 X 和左支路中间节点 A 的允许范围？`,
+ R`忽略直流沟道调制。M1、M2 串联，各流过 $I_{REF}$。由 $V_{ODi}=\sqrt{2I_{REF}/[\mu_n C_{ox}(W/L)_i]}$ 得$$V_X=V_{TH0}+V_{OD1}\approx0.893\,V$$M1 漏压为 $V_A$，M2 漏源电压为 $V_X-V_A$。两管都饱和要求$$V_{OD1}\le V_A\le V_X-V_{OD2}$$题中两者过驱动均约 $0.193\,V$，所以 A 约为 $0.193$ 到 $0.700\,V$。`);
+ add(139,R`4-12 上管 M2 体接地。怎样由 A 的范围求共栅偏压 $V_b$ 的上下限？`,
+ R`M2 源接 A，$V_{SB2}=V_A$。先算体效应，再加上源电位。$$V_{TH2}=V_{TH0}+\gamma(\sqrt{2\Phi_F+V_A}-\sqrt{2\Phi_F})$$$$V_b=V_A+V_{TH2}+V_{OD2}$$该式随 $V_A$ 单调增加，代入两端点，得 $1.130\,V\lesssim V_b\lesssim1.7355\,V$。上限用原始参数算得约 $1.73547\,V$，题册约写作 $1.736\,V$。还需 $V_B\ge V_{OD3}$、$V_{out}\ge V_B+V_{OD4}$，给定输出时取交集。`);
+ add(140,R`4-12 输出端比匹配点 X 高 1 V，怎样估算 M3 电流相对标称值的偏差？`,
+ R`右侧上下管均为左侧对应管的 3 倍，匹配时约为 $300\,\mu A$。M4 为共栅管，固定偏置下$$R_{out}=r_{o3}+r_{o4}+(g_{m4}+g_{mb4})r_{o3}r_{o4}$$$$\Delta I_3\approx\Delta V_{out}/R_{out}=1\,V/R_{out}$$电流偏大。数值估算需要沟道调制参数及体跨导，题目未指定的参数须注明假设。`);
+ add(141,R`自偏置共源共栅镜为何上下两层都按同一倍率缩放？输出降低时哪只管先进入三极管区？`,
+ R`图按讲义编号，左侧 M1、M0 各自栅漏短接。若两层输出管与参考管的尺寸比均为 $n$，串联支路只放大一次，$I_{out}\simeq nI_{REF}$。同层电流密度相等，故 $V_{GS3}\simeq V_{GS0}$，$V_Y\simeq V_X$。输出下降时靠输出的 M3 先到边界。$$V_{out,\min}=V_Y+V_{OD3}\simeq V_{GS1}+V_{OD3}$$4-3 原图把这只管标为 M4。`);
+ add(142,R`4-4 中 NMOS 镜两层尺寸比都为 2，$I_{REF}=20\,\mu A$。流过上拉电阻的电流是多少？`,
+ R`均饱和且 $\lambda_n=0$。M1 与 M2 共栅共源，故 $I_2=2I_{REF}$。M4 与 M2 串联，$$I_{R1}=I_4=I_2=40\,\mu A$$上层同倍率用来保持对应节点接近等电位。算完可用 $V_{out}=V_{DD}-I_{R1}R_1$ 复核 M4 饱和。`);
+ add(143,R`4-6 换成 PMOS 镜，参考电流 $10\,\mu A$，两层尺寸比均为 2。下拉电阻电流和输出上限怎样求？`,
+ R`各管饱和，$\lambda_p=0$，按电流幅值计算。$$I_{R1}=|I_4|=|I_2|=20\,\mu A$$电阻下接地，$V_{out}=I_{R1}R_1$。令 M4 源电位为 $V_Y$，必须有 $V_{out}\le V_Y-V_{OD4}$。输出升高时靠输出的 M4 先失去余量。`);
+ add(144,R`怎样同时减小沟道调制影响、节省电压余度？三种 NMOS 镜的最低输出电压怎样比较？`,
+ R`选低压共源共栅镜，也叫高摆幅共源共栅镜。另定共栅偏压，使中间点 Y 接近下管饱和边界。等过驱动、忽略体效应且 $g_mr_o\gg1$ 时，基本镜需 $V_{OD}$，传统自偏置镜需 $V_{TH}+2V_{OD}$，低压镜约需 $2V_{OD}$。后两者输出电阻均为 $g_mr_o^2$ 量级。实际偏置需留裕量。`);
+
+ add(145,R`3-19 换成 PMOS 输入、NMOS 固定偏置负载。差模增益用哪一只管的跨导？`,
+ R`对称纯差模时公共源点为交流虚地，取输入、输出都为左减右。PMOS M1 的栅压上升使其供给漏端的电流减小，输出下降。$$A_{DM}=-g_{m1}(r_{o1}\parallel r_{o3})$$用 PMOS 的工艺参数和每侧 $I_{SS}/2$ 求 $g_{m1}$。下方 NMOS M3 栅压固定，只贡献 $r_{o3}$。`);
+ topics.push(
+  {name:'差模与共模',symbol:'A_{CM}',color:'pink',ref:119,aliases:['共模增益','共模转差模','CMRR','失配证明'],tip:R`输入和输出都按左减右定义差分量。记 $g_i=g_{mi}$，$D=1+(g_1+g_2)R_{SS}$。忽略输入管的体效应和沟道调制。`,rows:[
+   [111,'匹配 · 差模','差模输入，双端输出',R`A_{DM}=-g_mR_D`,'纯差模下公共源点为交流虚地。','差分'],
+   [118,'失配 · 差模','3-10 · 叠加法',R`A_{DM}=-\dfrac{R_D(g_1+g_2+4g_1g_2R_{SS})}{2D}`,'两次分别将另一端输入置零，负载相同。','差分'],
+   [115,'共模电压增益','匹配时取平均输出',R`A_{CM,avg}=-\dfrac{g_mR_D}{1+2g_mR_{SS}}`,'单端可变，双端之差为零。','差分'],
+   [119,'共模转差模','共模输入，双端输出',R`A_{CM\to DM}=\dfrac{g_2R_{D2}-g_1R_{D1}}{D}`,'两侧负载分别代入，先保留符号。','差分'],
+   [121,'尾管 M5','3-12 · 负载相同',R`|A_{CM}|=\dfrac{|g_1-g_2|R_D}{1+(g_1+g_2)r_{o5}}`,'分母用尾管内阻，分子用上方电流源内阻。','差分'],
+   [123,'共模抑制比','双端输出',R`\mathrm{CMRR}=|A_{DM}/A_{CM\to DM}|`,R`用 $20\log_{10}$ 转成分贝。`,'差分']
+  ]},
+  {name:'电阻位置',symbol:'R_{SS}',color:'teal',ref:113,aliases:['尾阻','跨接电阻','差模半电路'],tip:'匹配时先按激励判断哪些节点等电位。数清是一只跨接电阻、两只独立电阻，还是一个公共尾阻。',rows:[
+   [46,'一只跨接','两漏之间',R`R_{半}=R_1/2`,'纯差模时两端反相，纯共模时无电流。','差分'],
+   [125,'两只串联','等值电阻中点接负载共栅',R`R_{半}=R_1=R_2`,'纯差模时中点交流接地。','差分'],
+   [113,'源极各一只','差模下各保留原值',R`G_m=g_m/(1+g_mR_S)`,'忽略体效应和沟道调制，线性度提高。','差分'],
+   [115,'公共尾阻','两支路共用',R`R_{半,CM}=2R_{SS}`,'纯共模时尾阻流过两倍支路电流。纯差模时尾节点为虚地。','差分']
+  ]},
+  {name:'差动对负载',symbol:'R_H',color:'blue',ref:134,aliases:['差分对负载','MOS负载'],tip:R`对称、纯差模，双端增益 $A_{DM}=-g_{m1}R_H$。先查负载栅极是否随输出变化，再找并联支路。`,rows:[
+   [42,'固定偏置','栅极交流接地',R`R_H=r_{o1}\parallel r_{o3}`,'源极接电源，负载跨导项为零。','差分'],
+   [124,'二极管连接','栅漏短接',R`R_H=r_{o1}\parallel r_{o3}\parallel(1/g_{m3})`,'输出变化带动负载栅压。','差分'],
+   [134,'并联分流','M3 二极管接法，M5 固定偏置',R`R_H=r_{o1}\parallel r_{o3}\parallel(1/g_{m3})\parallel r_{o5}`,'按分流后各管自己的电流计算。','差分'],
+   [45,'负载源极串阻','固定栅压',R`R_H=r_{o1}\parallel R_{上};R_{上}=r_{o3}+[1+(g_{m3}+g_{mb3})r_{o3}]R_1`,R`体端接电源。3-14 取 $g_{mb3}=0$。`,'差分']
+  ]},
+  {name:'电流镜余度',symbol:'V_{min}',color:'orange',ref:144,aliases:['电流镜','电压余度','高摆幅','低压镜'],tip:R`假设各管过驱动相同、忽略体效应且 $g_mr_o\gg1$。NMOS 从地向上量，PMOS 从电源向下量。`,rows:[
+   [130,'基本镜','NMOS 下拉',R`V_{min}=V_{OD};R_{out}\simeq r_o`,'一只管需要保持饱和。','镜像'],
+   [141,'传统自偏置','NMOS 两层',R`V_{min}\simeq V_{TH}+2V_{OD};R_{out}\simeq g_mr_o^2`,'下管漏压约等于参考管栅源电压。','镜像'],
+   [144,'低压共源共栅','NMOS 另加偏压',R`V_{min}\simeq 2V_{OD};R_{out}\simeq g_mr_o^2`,'把中间节点偏在下管饱和边界附近。','镜像'],
+   [143,'PMOS 自偏置','两层上拉',R`V_{max}\simeq V_{DD}-|V_{THp}|-2V_{ODp}`,'输出升高时，靠输出的管子先离开饱和区。','镜像']
+  ]}
+ );
+ topics[0].rows.push(
+   [132,'基本镜','参考电流固定',R`R_{out}\simeq r_{o2}`,'参考管栅漏短接，输出管栅压固定。','镜像'],
+   [137,'单侧共源共栅镜','M3 为共栅管',R`R_{out}=r_{o2}+r_{o3}+(g_{m3}+g_{mb3})r_{o2}r_{o3}`,'下管为 M2，栅偏置固定。','镜像'],
+   [140,'双侧共源共栅镜','4-12 · M4 为共栅管',R`R_{out}=r_{o3}+r_{o4}+(g_{m4}+g_{mb4})r_{o3}r_{o4}`,'下管为 M3。编号按题图读取。','镜像']
+ );
+}
+
 // Antigravity workbook: PDF start page, original paper and score. No exam text.
 const workbook = {"1-1": [3, "2022试卷一 · 第1题 · 2分"],
 "1-2": [3, "2022试卷一 · 第4题 · 2分"],
@@ -3897,7 +4025,7 @@ const workbook = {"1-1": [3, "2022试卷一 · 第1题 · 2分"],
 "5-13": [75, "补充重点模拟卷 · 第8题 · 4分"],
 "5-14": [76, "补充重点模拟卷 · 第13题 · 14分"]};
 
-// Order and page numbers follow the 24-page lecture based on handwritten pp. 1–27.
+// Order and page numbers follow the 35-page lecture based on handwritten pp. 1–35.
 // A topic's practice list is broader than its individual card links.
 const lessons = [
  ['器件结构与工作区','1-1 1-3 1-4 1-8 1-10 1-12 1-26 1-27 1-29 1-31 1-32 1-33',[76,77,78,79,80]],
@@ -3920,8 +4048,9 @@ const lessons = [
  ['单端、差动与尾电流','3-5 3-6 3-7 3-9',[64,73,109]],
  ['输入共模范围','3-4 3-5 3-6 3-16 3-17',[64,65,66,67,68,69]],
  ['电流转向与差模跨导','3-2 3-8 3-16 3-17',[70,71,72,73,74,75,102,103,104,105,106]],
- ['输出摆幅与负载电阻','3-8 3-9 3-16 3-17',[61,62,107,108,109,110]]
-].map(([name,refs,ids],i)=>({no:i+1,name,refs:refs.split(' '),ids,page:i===10?'12–13':String(i+(i<10?2:4))}));
+ ['输出摆幅与负载电阻','3-8 3-9 3-16 3-17',[61,62,107,108,109,110]],
+ ...continuation
+].map(([name,refs,ids],i)=>({no:i+1,name,refs:refs.split(' '),ids,page:i===10?'12–13':String(i+(i<10?2:i<21?4:5))}));
 
 // Only associate a card with the relevant skill, not every problem on the same page.
 // Some questions use more than one circuit or require a separate derivation.
@@ -3944,9 +4073,14 @@ const byQuestion = {
  '2-31':[5,6,27], '2-32':[25,26,31,35,36,37,38,39,41],
  '2-33':[7,27], '2-34':[25,26,31,40,41], '2-35':[8,9],
  '2-36':[5,6,27], '2-37':[28,29,30,31], '2-38':[4,32,33], '2-39':[4,32,33],
- '2-40':[31,39], '3-1':[51], '3-4':[64,65,66], '3-6':[64,65,66],
- '3-8':[103,104,105], '3-9':[109], '3-16':[61,62,67,108,109,110],
- '3-17':[61,62,67,108,109,110]
+ '2-40':[31,39], '3-1':[51], '3-4':[64,65,66], '3-6':[64,65,66,129],
+ '3-8':[111,103,104,105], '3-9':[109], '3-16':[61,62,67,108,109,110],
+ '3-17':[61,62,67,108,109,110],
+ '3-2':[112,116], '3-3':[134], '3-5':[128], '3-7':[115,119,123],
+ '3-10':[116,117,118], '3-11':[119,120], '3-12':[121], '3-13':[122],
+ '3-14':[45], '3-15':[46], '3-18':[42,43,127], '3-19':[44,127,145], '3-20':[42,43,127],
+ '4-1':[130], '4-2':[136], '4-3':[141], '4-4':[142], '4-6':[143],
+ '4-10':[144], '4-12':[138,139,140], '4-18':[133,134]
 };
 const byCard = new Map(cards.map(c=>[c.id,{units:lessons.filter(u=>u.ids.includes(c.id)),refs:[]}]));
 for(const [ref,ids] of Object.entries(byQuestion)){
@@ -3960,7 +4094,7 @@ for(const c of cards){
  else link.refs=c.tag[2].match(/\d+-\d+/g)||[];
 }
 // Scope is a local view preference. Never remove or renumber cards or COS records.
-const scopes={15:11,27:21,0:21};
+const scopes={15:11,27:21,35:31,2835:31,0:31};
 // Stars reproduce the workbook's "新发重点" flag. They do not indicate frequency.
 const emphasis=new Set('1-7 1-17 1-18 1-19 1-20 1-21 1-29 1-30 1-31 1-32 1-33 1-34 1-36 1-40 2-12 2-13 2-14 2-15 2-16 2-19 2-24 2-25 2-30 2-40 3-15 3-20 4-7 4-12 4-13 4-18 5-12 5-13 5-14'.split(' '));
 const questionNotes={
@@ -3979,6 +4113,17 @@ const questionNotes={
  '2-39':'原题为 PMOS 输入，卡片用于复习增益幅值和沟长变化。',
  '3-1':'当前只练折叠支路辨认。',
  '3-16':'本题为 PMOS 输入，先按单端摆幅定静态点。',
+ '3-10':'按要求写出两次单独激励的响应，再令输入等幅反相并叠加。',
+ '3-11':'题中共模增益指共模输入引起的双端输出之差。',
+ '3-12':'题干把上方负载内阻写作 RSS，目标式写作 RD。分母的尾阻是 M5 的输出电阻。',
+ '3-13':'上方两电流源各有内阻 RD，尾端是独立电阻 RSS。',
+ '3-18':'第 1 问求双端增益，第 2 问按 NMOS 输入找摆幅边界。',
+ '3-19':'输入为 PMOS，负载为 NMOS。增益中的跨导取 PMOS 输入管。',
+ '3-20':'NMOS 输入，按过程测试卷首参数计算。',
+ '4-2':'本次讲义只要求辨认有源电流镜结构。',
+ '4-3':'输出端旁的共栅管在原题标 M4，讲义标 M3。',
+ '4-12':'按原图编号，左下 M1、左上 M2、右下 M3、右上 M4。第 3 问须说明调制参数假设。',
+ '4-18':'先算第 1 问的各支路直流电流，再求第 2 问的差模半电路增益。',
  '3-17':'题设只忽略尾管的沟道长度调制。'
 };
 
@@ -4284,7 +4429,7 @@ const circuitDiagrams = (() => {
   add([61,62,67],'diff_pmos_rd','PMOS 差分对 · 电阻下接地',resistorPair(true),330,222);
   add([68,69],'diff_pmos_limits','PMOS 输入 · VISS 为上方尾源最小压降',resistorPair(true,true),330,222);
 
-  function activePair(kind) {
+  function activePair(kind,withTailMos=false) {
     const deg=kind==='source';
     const cross=kind==='bridge';
     const mirror=kind==='mirror';
@@ -4294,7 +4439,7 @@ const circuitDiagrams = (() => {
     const sourceY=inputY+31;
     let circuit=rail(left,right);
     for(const x of [left,right]){
-      circuit+=deg?resistor(x,21,y-20,'R1',x===left?-1:1):wire(x,21,x,y-20);
+      circuit+=deg?resistor(x,21,y-20,x===left?'R1':'R2',x===left?-1:1):wire(x,21,x,y-20);
       circuit+=wire(x,y+20,x,inputY-20)+wire(x,inputY+20,x,sourceY);
     }
     if(mirror) {
@@ -4305,6 +4450,11 @@ const circuitDiagrams = (() => {
       circuit+=commonBias(y)+outputs(outputY);
       if(cross)circuit+=bridge(left,right,outputY,'R1');
     }
+    if(withTailMos){
+      const y=sourceY;
+      return circuit+inputs(inputY)+wire(left,y,right,y)+dot(mid,y)+wire(mid,y,mid,y+12)+
+        nmos(mid,y+32,'M5')+gate(mid,y+32,'VB')+wire(mid,y+52,mid,y+61)+ground(mid,y+61);
+    }
     return circuit+inputs(inputY)+tail(sourceY);
   }
   add([42,43],'diff_active','NMOS 输入 · 固定偏置 PMOS 负载',activePair('fixed'),330,221);
@@ -4312,8 +4462,8 @@ const circuitDiagrams = (() => {
     tail(71,true)+wire(left,71,left,83)+wire(right,71,right,83)+inputs(103,true)+
     wire(left,123,left,151)+wire(right,123,right,151)+outputs(137)+commonBias(171,false)+
     wire(left,191,left,201)+ground(left,201)+wire(right,191,right,201)+ground(right,201),330,222);
-  add([45],'diff_series','两侧 PMOS 源极各串 R1',activePair('source'),330,255);
-  add([46],'diff_bridge','电阻 R1 跨接两个输出端',activePair('bridge'),330,237);
+  add([45],'diff_series','两侧 PMOS 源极串等值电阻',activePair('source',true),330,269);
+  add([46],'diff_bridge','电阻 R1 跨接两个输出端',activePair('bridge',true),330,246);
   add([47,48,49],'diff_mirror','信号电流镜 · 左侧 M3 栅漏短接',activePair('mirror'),330,221);
   add([63],'diff_right','右支路 M4 独立偏置 · 取单端输出',
     supply(right)+wire(left,58,left,100)+port(left,58,C)+center(left,46,'接左支负载',muted)+
@@ -4601,11 +4751,144 @@ const circuitDiagrams = (() => {
     center(100,24,'Vo1',IN,14)+center(226,24,'Vo2',OUT,14)+
     path('M100 38V86m-4 -6 4 6 4 -6M96 44l4 -6 4 6',ACC,1.6)+text(108,68,'a',ACC),
     320,158);
+
+  // Notes 28–35. Vin1 and Vin2 denote the two port voltages even when driven equally.
+  const pairHead=rail(left,right)+resistor(left,21,74,'RD',-1)+resistor(right,21,74,'RD')+
+    wire(left,74,left,98)+wire(right,74,right,98)+outputs(86)+inputs(118);
+  const joined=wire(left,138,left,151)+wire(right,138,right,151)+wire(left,151,right,151)+
+    dot(mid,151,ACC)+text(mid+12,145,'P',ACC);
+  const tailR=resistor(mid,151,204,'RSS')+ground(mid,204);
+  add([112,115,116,117,118,123],'diff_tail_r','电阻尾支路 · 输出取左减右',pairHead+joined+tailR,330,224);
+  add([113,114],'diff_degen','每侧各串 RS · 公共端接尾源',
+    pairHead+resistor(left,138,185,'RS',-1)+resistor(right,138,185,'RS')+tail(185),330,252);
+  add([119,120],'diff_unequal','负载与跨导分别取值 · 两栅同加共模信号',
+    pairHead.replace('>RD<','>RD1<').replace('>RD<','>RD2<')+joined+tailR,330,224);
+  const cmLoads=rail(left,right)+current(left,21,74,'ISS1',-1)+current(right,21,74,'ISS2')+
+    wire(left,74,left,98)+wire(right,74,right,98)+outputs(86)+inputs(118)+joined;
+  add([121],'diff_cm_m5','3-12 · 两栅同加共模信号，M5 栅接固定偏置',
+    cmLoads+wire(mid,151,mid,163)+nmos(mid,183,'M5')+gate(mid,183,'VB')+
+    wire(mid,203,mid,214)+ground(mid,214),330,232);
+  add([122],'diff_cm_r','3-13 · 两栅同加共模信号，尾端为电阻',cmLoads+tailR,330,223);
+  add([128],'pseudo_pair','伪差分 · 两只输入管的源极各自接地',
+    pairHead+wire(left,138,left,153)+ground(left,153)+wire(right,138,right,153)+ground(right,153),330,175);
+  const loadPair=rail(left,right)+wire(left,21,left,32)+wire(right,21,right,32)+
+    pmos(left,52,'M3',true)+pmos(right,52,'M4')+
+    wire(left,72,left,110)+wire(right,72,right,110)+outputs(92)+inputs(130)+
+    wire(left,150,left,163)+wire(right,150,right,163)+tail(163);
+  add([124],'diff_diode','两侧各自栅漏短接 · 两个输出独立',
+    loadPair+wire(133,52,144,52)+wire(144,52,144,92)+wire(144,92,left,92)+
+    wire(197,52,186,52)+wire(186,52,186,92)+wire(186,92,right,92),330,231);
+  add([125],'diff_mid','等值电阻取中点 · 两栅共接 N',
+    loadPair+wire(133,52,197,52)+dot(mid,52)+wire(mid,52,mid,92)+dot(mid,92)+
+    bridge(left,mid,92,'R1')+bridge(mid,right,92,'R2')+center(mid,109,'N',ACC),330,231);
+  // A signal-flow sketch, not transistor symbols. The crossing has no junction.
+  add([126],'gilbert_flow','两组差动电流 · 第二组交换左右输出',
+    [57,137,203,283].map((x,i)=>center(x,141,['iA1','iA2','iB1','iB2'][i],i<2?IN:ACC,15)).join('')+
+    path('M57 122L93 38M137 122L247 38',IN,2.6)+path('M203 122L247 38M283 122L93 38',ACC,2.6)+
+    center(93,25,'左端',OUT,15)+center(247,25,'右端',OUT,15)+
+    center(97,166,'差动对 A')+center(243,166,'差动对 B'),340,180);
+
+  // Simple mirror and the output-only cascode. The shared gate bus returns to X.
+  function simpleMirror(upper=false){
+    const y=upper?178:119, xNode=y-36;
+    const reference=supply(left)+current(left,21,xNode,'Iref',-1)+wire(left,xNode,left,y-20)+
+      nmos(left,y,'M1',true)+nmos(right,y,'M2')+wire(133,y,197,y)+dot(mid,y)+
+      wire(mid,y,mid,xNode)+wire(mid,xNode,left,xNode)+dot(left,xNode)+text(89,xNode+4,'X',ACC,'end')+
+      wire(left,y+20,left,y+31)+wire(right,y+20,right,y+31)+ground(left,y+31)+ground(right,y+31);
+    if(!upper)return reference+wire(right,53,right,y-20)+terminal(right,53,260,'Vout',OUT);
+    return reference+wire(right,37,right,70)+terminal(right,37,260,'Vout',OUT)+
+      nmos(right,90,'M3')+gate(right,90,'VB')+wire(right,110,right,158)+
+      dot(right,133,ACC)+text(239,137,'Y',ACC);
+  }
+  add([130,132],'mirror_basic','基本 NMOS 镜 · M1 栅漏短接',simpleMirror(),330,170);
+  add([137,144],'mirror_one','输出侧共栅 · VB 单独设定，衬底接地',simpleMirror(true),330,229);
+  // Seven equal unit devices. Reference and output drains use separate buses.
+  let bank=supply(55)+current(55,21,76,'Iref')+wire(30,76,90,76)+dot(55,76)+
+    wire(165,76,405,76)+tap(405,76,421)+wire(55,76,55,111)+wire(-5,161,370,161);
+  for(const [i,x] of [30,90,165,225,285,345,405].entries()){
+    bank+=wire(x,76,x,91)+nmos(x,111,'U'+(i+1)).replace('y="115"','y="99"')+wire(x,131,x,142)+ground(x,142)+
+      wire(x-30,111,x-35,111)+wire(x-35,111,x-35,161)+dot(x-35,161);
+    if(i>2&&i<6)bank+=dot(x,76);
+  }
+  add([131],'mirror_units','参考端并联 2 只 · 输出端并联 5 只',
+    '<g transform="translate(16 0)">'+bank+'</g>',496,177);
+
+  // Two bias mirrors feeding the differential stage, separated by named bias terminals.
+  const biasTree=rail(78,245)+current(78,21,119,'Iref',-1)+wire(78,119,78,141)+
+    nmos(78,161,'M0',true)+nmos(245,161,'2×')+wire(108,161,215,161)+dot(148,161)+
+    wire(148,161,148,119)+wire(148,119,78,119)+dot(78,119)+
+    wire(78,181,78,196)+ground(78,196)+wire(245,181,245,196)+ground(245,196)+
+    wire(245,21,245,39)+pmos(245,59,'1×')+wire(245,79,245,141)+
+    wire(215,59,184,59)+wire(184,59,184,97)+wire(184,97,245,97)+dot(245,97)+
+    terminal(245,97,269,'VP',OUT)+terminal(78,119,55,'VN',OUT);
+  const splitHalf=rail(95,241)+wire(95,21,95,35)+wire(241,21,241,35)+
+    pmos(95,55,'M5')+gate(95,55,'VP')+pmos(241,55,'M3')+
+    wire(211,55,195,55)+wire(195,55,195,90)+wire(195,90,241,90)+dot(241,90)+
+    wire(95,75,95,108)+wire(241,75,241,108)+wire(95,108,241,108)+dot(165,108)+
+    wire(165,108,165,130)+tap(241,108,269,'Vo1')+nmos(165,150,'M1')+gate(165,150,'Vin1',false,IN);
+  add([134],'split_half','差模左半边 · VP 固定，M3 栅漏短接',
+    splitHalf+wire(165,170,165,187)+ground(165,187)+text(188,191,'交流地',ACC),330,210);
+  add([133],'bias_tree','4-18 · 上图产生 VN、VP，下图两侧共用尾管 M7',
+    '<g transform="translate(55 0)">'+biasTree+'</g>'+path('M18 215H422',muted,1,'3 5')+
+    '<g transform="translate(0 226)">'+rail(66,374)+
+    [66,170,270,374].map(x=>wire(x,21,x,36)+wire(x,76,x,110)).join('')+
+    pmos(66,56,'M5')+gate(66,56,'VP',false,C,38)+pmos(374,56,'M6',true)+gate(374,56,'VP',true,C,38)+
+    pmos(170,56,'M3')+wire(140,56,131,56)+wire(131,56,131,91)+wire(131,91,170,91)+dot(170,91)+
+    pmos(270,56,'M4',true)+wire(300,56,309,56)+wire(309,56,309,91)+wire(309,91,270,91)+dot(270,91)+
+    wire(66,110,170,110)+wire(270,110,374,110)+
+    wire(118,110,118,129)+dot(118,110)+wire(322,110,322,129)+dot(322,110)+
+    nmos(118,149,'M1')+gate(118,149,'Vin1',false,IN)+nmos(322,149,'M2',true)+gate(322,149,'Vin2',true,IN)+
+    wire(118,169,118,183)+wire(322,169,322,183)+wire(118,183,322,183)+dot(220,183)+
+    wire(220,183,220,198)+nmos(220,218,'M7 · 5×')+gate(220,218,'VN')+wire(220,238,220,249)+ground(220,249)+'</g>',440,496);
+  add([135],'mirror_amplifier','M2 栅漏短接 · M3 驱动接地负载',
+    rail(left,right)+wire(left,21,left,34)+wire(right,21,right,34)+
+    pmos(left,54,'M2',true)+pmos(right,54,'M3')+wire(133,54,197,54)+dot(mid,54)+
+    wire(mid,54,mid,97)+wire(mid,97,left,97)+dot(left,97)+wire(left,74,left,122)+
+    nmos(left,142,'M1')+gate(left,142,'Vin',false,IN)+wire(left,162,left,178)+ground(left,178)+
+    wire(right,74,right,109)+tap(right,97,261)+resistor(right,109,178,'RL')+ground(right,178),330,196);
+
+  add([136],'active_mirror','4-2 · 差动输入，镜像负载，M5 提供尾电流',activePair('mirror',true),330,232);
+
+  // 4-12: X controls both bottom gates. The upper gates have a separate bias.
+  add([138,139,140],'mirror_bias','4-12 · 上管栅接 VB，下管栅接 X，体端均接地',
+    supply(left)+current(left,21,72,'Iref',-1)+wire(left,72,left,90)+dot(left,72)+text(113,76,'X',ACC)+
+    wire(right,72,right,90)+terminal(right,72,265,'Vout',OUT)+
+    nmos(left,110,'M2',true)+nmos(right,110,'M4')+wire(133,110,197,110)+
+    dot(mid,110)+wire(mid,110,mid,86)+port(mid,86,IN)+center(mid,76,'VB',IN)+
+    wire(left,130,left,170)+wire(right,130,right,170)+dot(left,150,ACC)+dot(right,150,ACC)+
+    text(115,154,'A',ACC)+text(215,154,'B',ACC,'end')+
+    nmos(left,190,'M1')+nmos(right,190,'M3',true)+
+    wire(left,210,left,224)+ground(left,224)+wire(right,210,right,224)+ground(right,224)+
+    wire(left,72,52,72)+wire(52,72,52,251)+wire(52,190,73,190)+dot(52,190)+
+    wire(52,251,278,251)+wire(278,251,278,190)+wire(278,190,257,190),330,265);
+  function stackedMirror(p,lecture){
+    const draw=p?pmos:nmos;
+    const names=lecture?['M0','M3','M1','M2']:p?['M1','M2','M3','M4']:['M3','M4','M1','M2'];
+    let s=draw(left,106,names[0],true)+draw(right,106,names[1])+
+      draw(left,178,names[2],true)+draw(right,178,names[3])+
+      wire(left,126,left,158)+wire(right,126,right,158)+
+      text(92,146,'X',ACC,'end')+text(238,146,'Y',ACC);
+    for(const y of [106,178]){
+      const d=y+(p?36:-36);
+      s+=wire(133,y,197,y)+dot(mid,y)+wire(mid,y,mid,d)+wire(mid,d,left,d)+dot(left,d);
+    }
+    if(p)return s+rail(left,right)+wire(left,21,left,86)+wire(right,21,right,86)+
+      wire(left,198,left,214)+wire(right,198,right,214)+tap(right,214,264)+
+      current(left,214,267,'Iref',-1)+ground(left,267)+resistor(right,214,267,'R1')+ground(right,267);
+    return s+wire(left,198,left,215)+ground(left,215)+wire(right,198,right,215)+ground(right,215)+
+      (lecture?supply(left)+text(123,64,'N',ACC):rail(left,right)+resistor(right,21,70,'R1'))+
+      current(left,21,70,'Iref',-1)+wire(left,70,left,86)+wire(right,70,right,86)+
+      (lecture?terminal(right,70,264,'Vout',OUT):tap(right,70,264));
+  }
+  add([141],'mirror_self','讲义编号 · 左侧 M0 和 M1 各自栅漏短接',stackedMirror(false,true),330,233);
+  add([142],'mirror_self_n','4-4 · NMOS 下拉，R1 接电源',stackedMirror(false,false),330,233);
+  add([143],'mirror_self_p','4-6 · PMOS 上拉，R1 接地',stackedMirror(true,false),330,286);
+
   // Exact reuse of existing circuits and the normalized transfer characteristic.
   add([110],'swing_design','按最大摆幅反求 RD · 上图 NMOS，下图 PMOS',
     resistorPair(false)+path('M24 224H306',muted,1,'3 5')+
     '<g transform="translate(0 228)">'+resistorPair(true)+'</g>',330,449);
-  for(const [id,key] of [[99,'cd_rs'],[102,'diff_nmos_rd'],[106,'transfer_tangent'],[107,'diff_nmos_rd'],[108,'diff_pmos_rd']]){
+  for(const [id,key] of [[99,'cd_rs'],[102,'diff_nmos_rd'],[106,'transfer_tangent'],[107,'diff_nmos_rd'],[108,'diff_pmos_rd'],[111,'diff_nmos_rd'],[127,'diff_swing'],[129,'diff_nmos_rd'],[145,'diff_active_p']]){
     if(map[id]||!specs[key])throw Error('Invalid diagram alias '+id);
     map[id]=key;
   }
@@ -4857,21 +5140,23 @@ const $=s=>document.querySelector(s);
 const modal=$('#modal'), query=$('#query'), main=$('#workspace');
 const sections=[...new Set(cards.map(c=>c.tag[1]))];
 const sectionNames=sections.map((s,i)=>['基本共源级 CS','共漏级 CD','共栅级 CG','源极负反馈共源级','共源共栅级','有源负载与输出摆幅','共源共栅偏置与摆幅','差分级有源负载','套筒式、折叠式与增益提升','增益变式与反推负载','NMOS 差分对','PMOS 差分对','大信号传输'][i]||s);
-let scope=read('scope',27);
-if(![0,15,27].includes(scope))scope=27;
-const activeUnits=()=>lessons.slice(0,scopes[scope]);
-const inScope=id=>!scope||byCard.get(id).units.some(u=>u.no<=scopes[scope]);
+let scope=read('scope',35);
+if(!Number.isInteger(scope)||!Object.hasOwn(scopes,scope))scope=35;
+const unitVisible=u=>u.no<=scopes[scope]&&(scope!==2835||u.no>=22);
+const activeUnits=()=>lessons.filter(unitVisible);
+const firstUnit=id=>byCard.get(id).units.find(u=>unitVisible(u)&&section===100+u.no)||byCard.get(id).units.find(unitVisible);
+const inScope=id=>!scope||byCard.get(id).units.some(unitVisible);
 const inBook=key=>!scope||activeUnits().some(u=>u.refs.includes(key));
 const links=id=>byCard.get(id).refs.filter(inBook);
 const shownRows=t=>t.rows.filter(r=>inScope(r[0]));
-const shownTopic=t=>t.rows.some(r=>inScope(r[0]));
+const shownTopic=t=>scope===2835?shownRows(t).length>=2:t.rows.some(r=>inScope(r[0]));
 const unitName=u=>String(u.no).padStart(2,'0')+' · '+u.name;
 function updateScope(){
  $('#range').value=scope;
  $('#cardCount').textContent=cards.filter(c=>inScope(c.id)).length+' 张记忆卡';
- $('#sectionCount').textContent=scope?scopes[scope]+' 个讲义专题':sections.length+' 个专题';
+ $('#sectionCount').textContent=scope?activeUnits().length+' 个讲义专题':sections.length+' 个专题';
  $('#topicCount').textContent=topics.filter(shownTopic).length+' 组对比';
- if(!shownTopic(topics[topic]))topic=0;
+ if(!shownTopic(topics[topic]))topic=topics.findIndex(shownTopic);
 }
 function paper(key){
  const [page,src]=workbook[key];
@@ -4889,7 +5174,7 @@ function examChips(keys){
 }
 function cardGuide(c){
  const data=byCard.get(c.id);
- const units=data.units.filter(u=>u.no<=scopes[scope]);
+ const units=data.units.filter(unitVisible);
  const keys=links(c.id);
  if(!units.length&&!keys.length)return '';
  return '<div class="guide-links">'+units.map(u=>'<button data-unit="'+u.no+'">讲义第 '+u.page+' 页 · '+u.name+' ›</button>').join('')+
@@ -4900,7 +5185,7 @@ function openGuide(){
  const units=activeUnits();
  const total=new Set(units.flatMap(u=>u.refs)).size;
  show('<div class="dialogbar"><b>讲义与题号</b>'+closeBtn+'</div><div class="dialogbody guide">'+
- '<p>手写笔记 1–'+(scope||27)+' 页 · '+units.length+' 个专题 · '+total+' 道关联练习</p>'+
+ '<p>手写笔记 '+(scope===2835?'28–35':'1–'+(scope||35))+' 页 · '+units.length+' 个专题 · '+total+' 道关联练习</p>'+
  '<p>点专题看卡片，点题号查卷别和练习册 PDF 页码。★ 沿用题册的「新发重点」。综合题可关联多个专题。</p>'+
  units.map(u=>'<section><button data-unit="'+u.no+'">'+unitName(u)+' ›</button><small>讲义第 '+u.page+' 页 · '+u.ids.length+' 张卡</small>'+
  examChips(u.refs)+'</section>').join('')+'</div>');
@@ -4921,11 +5206,12 @@ function indexInfo(q,unit){
 }
 $('#range').onchange=e=>{
  scope=Number(e.target.value);save('scope',scope);
+ if(scope===2835)topic=12;
  section=-1;pin=0;weak=false;revealed.clear();render();scrollTo(0,0)
 };
 $('#guide').onclick=openGuide;
 const views=[['compare','cols','公式对比'],['cards','cards','全部卡片'],['stars','star','我的收藏']];
-let topic=0,section=-1,mode='compare',hide=false,hideA=false,revealed=new Set(),pin=0,list=[],quiz=null,toastTimer;
+let topic=scope===2835?12:0,section=-1,mode='compare',hide=false,hideA=false,revealed=new Set(),pin=0,list=[],quiz=null,toastTimer;
 function notify(s){
  $('#notice').textContent=s;$('#notice').classList.add('visible');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').classList.remove('visible'),1800);
@@ -5133,7 +5419,7 @@ function star(id){
 }
 function normal(s){return s.toLowerCase().replace(/[\s{}\\_$，,·]/g,'')}
 function match(c,terms){
- const str=normal([c.id,...c.tag.slice(0,2),...links(c.id),...byCard.get(c.id).units.filter(u=>u.no<=scopes[scope]).map(u=>u.name),c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol,...(t.aliases||[])])].join(' '));
+ const str=normal([c.id,...c.tag.slice(0,2),...links(c.id),...byCard.get(c.id).units.filter(unitVisible).map(u=>u.name),c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol,...(t.aliases||[])])].join(' '));
  return terms.every(t=>/^#\d+$/.test(t)?c.id===Number(t.slice(1)):/^\d+-\d+$/.test(t)?links(c.id).includes(t):str.includes(t))
 }
 function toggle(state,label){
@@ -5156,7 +5442,8 @@ function renderCompare(){
  const sourceTopic=topics[topic],rows=shownRows(sourceTopic);
  const t={...sourceTopic,rows,ref:inScope(sourceTopic.ref)?sourceTopic.ref:rows[0][0]};
  if(scope===15&&topic===1)t.tip='看清负载的栅极接法，先算小信号负载，再算共源级增益。';
- if(scope&&topic===11)t.tip='输入固定为左栅减右栅。匹配电阻负载、平衡点纯差模，$R=R_D\\parallel r_o$。';
+ if(scope===2835&&topic===11)t.tip='电阻负载，输入输出均取左减右。';
+ else if(scope&&topic===11)t.tip='输入固定为左栅减右栅。匹配电阻负载、平衡点纯差模，$R=R_D\\parallel r_o$。';
  list=t.rows.map(r=>r[0]);
  const fixed=t.rows.find(r=>r[0]===pin);
  return '<div class="layout"><aside><div class="panel menu"><h3>对比专题</h3><div class="topics">'+topics.map((v,i)=>!shownTopic(v)?'':'<button class="topic '+v.color+(topic===i?' selected':'')+'" data-topic="'+i+'"><span class="symbol">'+math(v.symbol)+'</span><span>'+v.name+'</span>'+icon('right',15)+'</button>').join('')+'</div></div><div class="tip"><h4>'+icon('bulb',18)+'记忆提示</h4><p>'+rich(t.tip)+'</p><button data-detail="'+t.ref+'">查看相关卡片 '+icon('right',14)+'</button></div></aside>'+
@@ -5166,7 +5453,7 @@ function renderCompare(){
  '<div class="tablehead"><span>'+(t.head||'电路结构')+'</span><span>计算公式</span><span>条件与要点</span><span>收藏</span></div><div class="rows">'+t.rows.map(tableRow).join('')+'</div><details class="mobiletip"><summary>记忆提示</summary>'+rich(t.tip)+'</details></section></div>'
 }
 function source(c){
- const data=byCard.get(c.id),unit=data.units[0],keys=links(c.id);
+ const data=byCard.get(c.id),unit=firstUnit(c.id),keys=links(c.id);
  const refs=keys.length?'关联 '+keys.map(v=>'<span class="code-ref">'+v+'</span>').join('、'):'讲义要点';
  return '<span class="source">#'+String(c.id).padStart(2,'0')+'<i></i>'+ (scope&&unit?'讲义 p.'+unit.page+' · '+unit.name:sectionNames[sections.indexOf(c.tag[1])])+'<i></i>'+(c.id===101?'拓展题':refs)+'</span>'
 }
@@ -5183,7 +5470,7 @@ function renderCards(){
  const q=query.value.trim(), terms=q.split(/\s+/).map(normal);
  const unit=section>100?lessons[section-101]:null;
  const base=cards.filter(c=>inScope(c.id)&&(q?match(c,terms):mode!=='stars'||stars.has(c.id)));
- if(scope)base.sort((a,b)=>byCard.get(a.id).units[0].no-byCard.get(b.id).units[0].no);
+ if(scope)base.sort((a,b)=>byCard.get(a.id).units.find(unitVisible).no-byCard.get(b.id).units.find(unitVisible).no);
  const extra=c=>c.tag[0]==='模集讲义补充';
  const group=base.filter(c=>unit?unit.ids.includes(c.id):section===-1||(section===-2?extra(c):sections[section]===c.tag[1]));
  const filtered=group.filter(c=>!weak||!learned.has(c.id));
@@ -5191,7 +5478,7 @@ function renderCards(){
  const options=scope?activeUnits().map(u=>[100+u.no,unitName(u),base.filter(c=>u.ids.includes(c.id)).length]).filter(x=>x[2]):sections.map((s,i)=>[i,sectionNames[i],base.filter(c=>c.tag[1]===s).length]).filter(x=>x[2]);
  const extraCount=base.filter(extra).length;
  if(!scope&&unit)options.unshift([section,unitName(unit),unit.ids.length]);
- if(!scope&&extraCount)options.unshift([-2,'讲义补充 · 9 个专题',extraCount]);
+ if(!scope&&extraCount)options.unshift([-2,'讲义补充 · 1–27 页',extraCount]);
  options.unshift([-1,'全部专题',base.length]);
  const indexed=Object.hasOwn(workbook,q)&&inBook(q);
  const shortcut=q?topics.findIndex(t=>shownTopic(t)&&[t.symbol,t.name,...(t.aliases||[])].some(s=>normal(s)===normal(q))):-1;
