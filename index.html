@@ -457,6 +457,34 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .chapters button{padding:7px 10px}
  .chapters b{font-size:13px}
 }
+
+.compare-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:12px;background:var(--nav);border:1px solid var(--edge);margin-bottom:13px}
+.compare-tabs button{color:var(--muted);padding:8px 1px;border-radius:8px;font-size:14px;font-weight:600}
+.compare-tabs button[aria-pressed=true]{background:var(--panel);color:var(--blue);box-shadow:0 1px 5px #10296817}
+#compare-chapter{display:block;width:100%;padding:10px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--edge)}
+.menu h4{margin:17px 10px 7px;color:var(--muted);font-size:13px;font-weight:500}
+.measure-heading{display:flex;align-items:center;gap:10px;padding:11px 24px;background:var(--soft);color:var(--blue);font-size:14px;font-weight:600;grid-column:1/-1;margin:0}
+.measure-heading small{font-size:12px;font-weight:400;color:var(--muted)}
+.measure-heading+.row{border-top:0}
+@media(max-width:1099px),(pointer:coarse) and (max-width:1440px){
+ .compare-tabs{background:var(--edge);margin:0 0 10px}
+ .compare-tabs button{padding:7px 2px}
+ .menu h4{margin:11px 2px 6px;font-size:12px}
+ #compare-chapter{padding:9px 12px;font-size:14px}
+ .menu:has(#compare-chapter) .topics{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+ .measure-heading{padding:0 1px;background:none;color:var(--ink);font-size:15px}
+ .measure-heading:before{content:"";width:4px;height:15px;background:var(--blue);border-radius:4px}
+ .row+.measure-heading{margin-top:10px}
+ .measure-heading+.row{border-top:1px solid var(--edge)}
+}
+@media(max-width:699px){
+ .menu:has(#compare-chapter) .topics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .menu .topics .topic:only-child{grid-column:1/-1}
+ .compare-tabs button{font-size:14px}
+ .compare-tabs{margin-bottom:8px}
+ .menu h4{margin-top:9px}
+ .measure-heading{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -5278,7 +5306,7 @@ function updateScope(){
  $('#cardCount').textContent=cards.filter(c=>inScope(c.id)).length+' 张记忆卡';
  $('#sectionCount').textContent=chapters.length+' 章笔记';
  $('#topicCount').textContent=topics.filter(shownTopic).length+' 组对比';
- if(!shownTopic(topics[topic]))topic=topics.findIndex(shownTopic);
+ syncComparison();
 }
 function paper(key){
  const [page,src]=workbook[key];
@@ -5333,12 +5361,11 @@ function indexInfo(q,unit){
 }
 $('#range').onchange=e=>{
  scope=Number(e.target.value);save('scope',scope);
- if(scope===2835)topic=12;
  section=-1;pin=0;weak=false;revealed.clear();render();scrollTo(0,0)
 };
 $('#guide').onclick=openGuide;
 const views=[['compare','cols','公式对比'],['cards','cards','全部卡片'],['stars','star','我的收藏']];
-let topic=scope===2835?12:0,section=-1,mode='compare',hide=false,hideA=false,revealed=new Set(),pin=0,list=[],quiz=null,toastTimer;
+let topic=0,section=-1,mode='compare',hide=false,hideA=false,revealed=new Set(),pin=0,list=[],quiz=null,toastTimer;
 function notify(s){
  $('#notice').textContent=s;$('#notice').classList.add('visible');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').classList.remove('visible'),1800);
@@ -5565,19 +5592,80 @@ function tableRow([id,title,sub,f,note,tag]){
  (hide&&!revealed.has(id)?'<button data-reveal="'+id+'" class="covered">'+icon('eye',16)+'查看公式</button>':'<button data-form="'+id+'" title="'+(hide?'重新遮住':'查看完整卡片')+'">'+formula(f)+'</button>')+
  '</div><div class="condition">'+rich(note)+'</div><div class="actions"><button data-pin="'+id+'" class="icon pin '+(pin===id?'pinned':'')+'" title="固定公式对照" aria-label="固定公式对照">'+icon('pin',17)+'</button>'+star(id)+'</div></article>'
 }
+// Each table has a single topic index. The chapter view filters the same rows
+// by the source card's handwritten chapter so practice and pinning stay aligned.
+const measureTables=[0,8,1,2,3,4];
+const lessonTables=[6,7,9,10,5,11,12,13,14,15];
+const chapterOfRow=r=>byCard.get(r[0]).ch.no;
+let compareChapter=0,lastChapter=0,lastMeasure=0;
+const chapterChoices=new Map();
+function tablesFor(ch){
+ const available=i=>shownTopic(topics[i])&&shownRows(topics[i]).some(r=>chapterOfRow(r)===ch);
+ return ch?[...lessonTables,...measureTables].filter(available):measureTables.filter(i=>shownTopic(topics[i]));
+}
+function validChapter(preferred){
+ return preferred&&tablesFor(preferred).length?preferred:chapters.find(ch=>tablesFor(ch.no).length)?.no;
+}
+function syncComparison(){
+ if(compareChapter)compareChapter=validChapter(compareChapter);
+ const available=tablesFor(compareChapter);
+ if(!available.includes(topic))topic=available[0];
+}
+function changeComparison(ch){
+ compareChapter=ch?validChapter(ch):0;
+ const choices=tablesFor(compareChapter);
+ const previous=compareChapter?chapterChoices.get(compareChapter):lastMeasure;
+ switchTopic(choices.includes(previous)?previous:choices[0]);
+}
+function openComparison(i){
+ compareChapter=measureTables.includes(i)?0:chapterOfRow(shownRows(topics[i])[0]);
+ switchTopic(i);
+}
+function comparisonName(i){
+ return i===11&&compareChapter===5?'镜像与偏置':topics[i].name;
+}
+function compareMenu(){
+ const available=tablesFor(compareChapter);
+ const buttons=(ids,heading)=>{
+  const shown=ids.filter(i=>available.includes(i));
+  if(!shown.length)return '';
+  return (heading?'<h4>'+heading+'</h4>':'')+'<div class="topics">'+shown.map(i=>{
+   const v=topics[i];
+   return '<button class="topic '+v.color+(topic===i?' selected':'')+'" aria-pressed="'+(topic===i)+'" data-topic="'+i+'"><span class="symbol">'+math(v.symbol)+'</span><span>'+comparisonName(i)+'</span>'+icon('right',15)+'</button>';
+  }).join('')+'</div>';
+ };
+ const tabs='<div class="compare-tabs" role="group" aria-label="选择对比方式">'+
+  '<button data-compare="measure" aria-pressed="'+!compareChapter+'">按参数查</button>'+
+  '<button data-compare="chapter" aria-pressed="'+!!compareChapter+'">按章节看</button></div>';
+ if(!compareChapter)return tabs+buttons(measureTables);
+ const picker='<select id="compare-chapter" aria-label="手写笔记章节">'+chapters.map(ch=>{
+  const valid=tablesFor(ch.no).length>0;
+  return '<option value="'+ch.no+'" '+(compareChapter===ch.no?'selected':'')+(valid?'':' disabled')+'>'+chapterTitle(ch)+(valid?'':'（范围外）')+'</option>';
+ }).join('')+'</select>';
+ return tabs+picker+buttons(lessonTables,'本章专题')+buttons(measureTables,'本章参数');
+}
+function comparisonRows(rows){
+ if(compareChapter)return rows.map(tableRow).join('');
+ return chapters.map(ch=>{
+  const group=rows.filter(r=>chapterOfRow(r)===ch.no);
+  if(!group.length)return '';
+  return '<h3 class="measure-heading" data-row-chapter="'+ch.no+'">'+chapterTitle(ch)+'<small>'+group.length+' 项</small></h3>'+group.map(tableRow).join('');
+ }).join('');
+}
 function renderCompare(){
- const sourceTopic=topics[topic],rows=shownRows(sourceTopic);
- const t={...sourceTopic,rows,ref:inScope(sourceTopic.ref)?sourceTopic.ref:rows[0][0]};
+ const t={...topics[topic],name:comparisonName(topic)};
+ const rows=shownRows(t).filter(r=>!compareChapter||chapterOfRow(r)===compareChapter);
+ if(!compareChapter)rows.sort((a,b)=>chapterOfRow(a)-chapterOfRow(b));
+ const ref=inScope(t.ref)&&(!compareChapter||byCard.get(t.ref).ch.no===compareChapter)?t.ref:rows[0][0];
  if(scope===15&&topic===1)t.tip='看清负载的栅极接法，先算小信号负载，再算共源级增益。';
- if(scope===2835&&topic===11)t.tip='电阻负载，输入输出均取左减右。';
- else if(scope&&topic===11)t.tip='输入固定为左栅减右栅。匹配电阻负载、平衡点纯差模，$R=R_D\\parallel r_o$。';
- list=t.rows.map(r=>r[0]);
- const fixed=t.rows.find(r=>r[0]===pin);
- return '<div class="layout"><aside><div class="panel menu"><h3>对比专题</h3><div class="topics">'+topics.map((v,i)=>!shownTopic(v)?'':'<button class="topic '+v.color+(topic===i?' selected':'')+'" data-topic="'+i+'"><span class="symbol">'+math(v.symbol)+'</span><span>'+v.name+'</span>'+icon('right',15)+'</button>').join('')+'</div></div><div class="tip"><h4>'+icon('bulb',18)+'记忆提示</h4><p>'+rich(t.tip)+'</p><button data-detail="'+t.ref+'">查看相关卡片 '+icon('right',14)+'</button></div></aside>'+
- '<section class="panel sheet"><div class="bar"><h2>'+t.name+' <span class="titlemath">'+math(t.symbol)+'</span><span class="count">'+list.length+' 项</span></h2><div class="controls">'+toggle(hide,'遮住公式')+practice()+'</div></div>'+
- (t.aliases?'<div class="compare-note">'+rich(t.tip)+'</div>':'')+
- (fixed?'<div class="fixed"><b>'+icon('pin',15)+fixed[1]+' · '+rich(fixed[2])+'</b><button class="icon" data-pin="'+pin+'" title="取消固定">'+icon('x')+'</button><div>'+formula(fixed[3])+'</div></div>':'')+
- '<div class="tablehead"><span>'+(t.head||'电路结构')+'</span><span>计算公式</span><span>条件与要点</span><span>收藏</span></div><div class="rows">'+t.rows.map(tableRow).join('')+'</div><details class="mobiletip"><summary>记忆提示</summary>'+rich(t.tip)+'</details></section></div>'
+ if(topic===11)t.tip=compareChapter===5?'右侧单端输出。先看镜子是否复制左侧交流电流，再判断两路信号是否相加。':'输入固定为左栅减右栅。匹配电阻负载、平衡点纯差模，$R=R_D\\parallel r_o$。';
+ list=rows.map(r=>r[0]);
+ const fixed=rows.find(r=>r[0]===pin);
+ return '<div class="layout"><aside><div class="panel menu">'+compareMenu()+'</div><div class="tip"><h4>'+icon('bulb',18)+'记忆提示</h4><p>'+rich(t.tip)+'</p><button data-detail="'+ref+'">查看相关卡片 '+icon('right',14)+'</button></div></aside>'+
+   '<section class="panel sheet"><div class="bar"><h2>'+t.name+' <span class="titlemath">'+math(t.symbol)+'</span><span class="count">'+list.length+' 项</span></h2><div class="controls">'+toggle(hide,'遮住公式')+practice()+'</div></div>'+
+   (t.aliases?'<div class="compare-note">'+rich(t.tip)+'</div>':'')+
+   (fixed?'<div class="fixed"><b>'+icon('pin',15)+fixed[1]+' · '+rich(fixed[2])+'</b><button class="icon" data-pin="'+pin+'" title="取消固定">'+icon('x')+'</button><div>'+formula(fixed[3])+'</div></div>':'')+
+   '<div class="tablehead"><span>'+(t.head||'电路结构')+'</span><span>计算公式</span><span>条件与要点</span><span>收藏</span></div><div class="rows">'+comparisonRows(rows)+'</div><details class="mobiletip"><summary>记忆提示</summary>'+rich(t.tip)+'</details></section></div>';
 }
 function source(c){
  const data=byCard.get(c.id),unit=firstUnit(c.id),keys=links(c.id);
@@ -5706,6 +5794,8 @@ function grade(ok){
 }
 function switchTopic(i){
  topic=i;revealed.clear();pin=0;
+ if(compareChapter){lastChapter=compareChapter;chapterChoices.set(compareChapter,i)}
+ else lastMeasure=i;
  render();
  if(main.getBoundingClientRect().top<0)main.scrollIntoView();
 }
@@ -5726,8 +5816,9 @@ document.addEventListener('click',e=>{
  }
  else if('unit'in d)openIndex('',+d.unit);
  else if('exam'in d)openIndex(d.exam);
+ else if('compare'in d)changeComparison(d.compare==='chapter'?(lastChapter||2):0);
  else if('topic'in d)switchTopic(+d.topic);
- else if('goto'in d){navigate('compare');switchTopic(+d.goto)}
+ else if('goto'in d){navigate('compare');openComparison(+d.goto)}
  else if('pin'in d){
    pin=pin===+d.pin?0:+d.pin;
    const anchor=btn.closest('.row'),before=anchor?.getBoundingClientRect().top;
@@ -5773,6 +5864,7 @@ modal.onclose=()=>{
  refreshOnClose=fitOnClose=false;
 };
 main.onchange=e=>{
+ if(e.target.id==='compare-chapter')return changeComparison(+e.target.value);
  if(e.target.id==='filter')section=+e.target.value;
  if(e.target.id==='weak')weak=e.target.checked;
  revealed.clear();render()
