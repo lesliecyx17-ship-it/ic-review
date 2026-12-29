@@ -85,6 +85,7 @@ main{padding:26px 0 60px}
 h1{font-size:clamp(30px,2.55vw,38px);line-height:1.38;font-weight:750;letter-spacing:.2px;margin:8px 0 15px}
 .stats{color:#506589;gap:8px;font-weight:500;font-size:14px}
 .stats span{display:flex;color:#5070bd}
+.stats b{font-weight:inherit}
 .stats i,.source i{width:1px;background:currentColor;height:13px;opacity:.29;margin:0 9px}
 .dark .stats,.dark .stats span{color:var(--muted)}
 #workspace{margin-top:24px}
@@ -114,6 +115,9 @@ aside{position:sticky;top:18px}
 .tip h4{font-size:15px}
 .tip p{font-size:14px;line-height:1.85;color:var(--muted);margin:9px 0 13px}
 .tip button{font-size:13px;gap:4px}
+.compare-note{font-size:14px;color:var(--muted);padding:0 24px 16px;line-height:1.7}
+.layout:has(.compare-note) .tip p,.sheet:has(.compare-note) .mobiletip{display:none}
+.layout:has(.compare-note) .tip h4{margin-bottom:8px}
 .bar{padding:19px 24px;justify-content:space-between;gap:14px}
 .bar h2{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.4px;white-space:nowrap}
 .titlemath{font-size:17px;color:var(--blue)}
@@ -174,6 +178,7 @@ aside{position:sticky;top:18px}
 .card-diag{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:10px 10px 8px;border-radius:12px;background:var(--nav);border:1px solid var(--edge);color:var(--ink);transition:border-color .15s,background .15s}
 .card-diag:hover{border-color:var(--blue);background:var(--soft);color:var(--ink)}
 .card-diag .diag-svg{width:100%;max-width:320px;max-height:220px;height:auto;display:block}
+.card-diag [data-topology=swing_design]{max-height:370px}
 .diag-cap{font-size:12px;color:var(--muted);font-weight:500}
 .diag-box{margin:0 0 16px;padding:14px 12px 10px;border-radius:14px;background:var(--nav);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
 .diag-box .diag-svg{width:100%;max-width:428px;height:auto;display:block}
@@ -213,7 +218,14 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .topic{gap:9px}.name{font-size:14px}
  .art{right:-48px}
 }
-@media(max-height:700px){aside{position:static}}
+@media(min-width:1100px) and (pointer:fine){
+ .topic{padding-block:5px}
+ .topics{gap:3px}
+ .menu{padding-block:15px 12px}
+ .menu h3{margin-bottom:10px}
+ aside{max-height:calc(100dvh - 36px);overflow-y:auto;scrollbar-width:thin}
+}
+@media(max-height:700px){aside{position:static;max-height:none}}
 
 @media(max-width:1099px),(pointer:coarse) and (max-width:1440px){
  .wrap{max-width:1180px}
@@ -234,6 +246,7 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .menu{padding:0;background:none;border:0;box-shadow:none}
  .menu h3,.topic svg,.tip,.tablehead{display:none}
  .topics{grid-template-columns:repeat(6,1fr);gap:9px}
+ .compare-note{padding:0 2px 14px;font-size:13px}
  .topic{background:var(--panel);border:1px solid var(--edge);flex-direction:column;justify-content:center;gap:6px;padding:10px 2px;font-size:14px}
  .topic.selected{border-color:var(--blue)}
  .sheet{background:none;box-shadow:none;border:0}
@@ -314,8 +327,10 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
  .stats i{height:9px;margin:0 7px}
  .stats span{display:none}
  #workspace{margin-top:14px}
- .topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 14px;margin:0 -14px;position:relative}
- .topic{min-width:auto;flex:none;font-size:13px;padding:9px 13px;flex-direction:row;gap:6px;border-radius:11px}
+ .topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .topic{font-size:13px;padding:8px 2px;min-height:38px;flex-direction:row;gap:5px;border-radius:10px}
+ .topic .symbol{display:none}
+ .compare-note{line-height:1.6}
  .symbol,.selected .symbol,.dark .symbol,.dark .selected .symbol{background:transparent;width:auto;height:auto;color:var(--fg);font-size:13px}
  .dark .symbol{color:inherit}
  .topic.selected,.topic.selected .symbol{background:#345ff4;color:white}
@@ -395,7 +410,7 @@ dialog::backdrop{background:#11213e66;backdrop-filter:blur(4px)}
   <div class="intro">
    <div class="eyebrow">ANALOG IC DESIGN</div>
    <h1>模拟集成电路设计 A</h1>
-   <div class="stats"><span data-i="layers"></span>75 张记忆卡<i></i><span data-i="book"></span>13 个专题<i></i><span data-i="cols"></span>6 组对比</div>
+   <div class="stats"><span data-i="layers"></span><b id="cardCount"></b><i></i><span data-i="book"></span><b id="sectionCount"></b><i></i><span data-i="cols"></span><b id="topicCount"></b></div>
   </div>
  </section>
  <div id="workspace"></div>
@@ -3561,6 +3576,153 @@ const topics = [
  ]}
 ];
 
+// Supplement to the first 27 handwritten pages. Never renumber a synced card.
+// Math is written as literal TeX. Each exercise number refers to the lecture index.
+{
+  const add = (id,section,refs,q,a) => {
+    if (id !== cards.length+1) throw Error('Unexpected card number '+id);
+    cards.push({id,tag:['模集讲义补充',section,'习题'+refs],q,a});
+  };
+  const region='MOS 工作区', curves='特性曲线与弱反型', model='四端小信号与偏置';
+  const cap='寄生电容与特征频率', diode='二极管连接负载', reuse='互补共源级';
+  const input='输入电阻', differential='差模跨导与增益', swing='差分对输出摆幅';
+  const R=String.raw;
+
+  add(76,region,'1-1、1-26',R`怎样辨认 NMOS、PMOS 的源极和体端？如何用正的过驱动电压统一判区？`,
+    R`通常 NMOS 源接较低电位，体接最低电位。PMOS 源接较高电位，体接最高电位。按图中正常偏置，记 $D$ 为正向漏源压降。$$\text{NMOS}: V_{OD}=V_{GS}-V_{THn},\ D=V_{DS}$$$$\text{PMOS}: V_{OD}=V_{SG}-|V_{THp}|,\ D=V_{SD}$$先看 $V_{OD}$ 是否为正，再将 $D$ 与 $V_{OD}$ 比较。下文 $K=\mu C_{ox}(W/L)$，阈值取当前体偏置下的值。`);
+  add(77,region,'1-3、1-4',R`长沟道增强型 MOS 管的截止判据是什么？漏电流严格为零吗？`,
+    R`理想分段模型取 $V_{OD}\le0$ 时 $|I_D|\approx0$。NMOS 看 $V_{GS}\le V_{THn}$，PMOS 看 $V_{SG}\le|V_{THp}|$。实际管子接近阈值时仍有亚阈值电流。`);
+  add(78,region,'1-8、1-10',R`三极管区的电压条件和漏电流幅值是什么？令 NMOS 的 $D=V_{DS}$，PMOS 的 $D=V_{SD}$。`,
+    R`长沟道，强反型且 $0\le D<V_{OD}$。沟道在漏端尚未夹断。$$|I_D|=K\left(V_{OD}D-\tfrac12D^2\right)$$其中 $K=\mu C_{ox}(W/L)$。即使沟道已形成，$D=0$ 时净电流也为零。`);
+  add(79,region,'1-12、1-27',R`什么时候能把 MOS 管看成压控电阻？导通电阻 $R_{on}$ 怎么求？`,
+    R`深三极管区，$V_{OD}>0$ 且 $0\le D\ll V_{OD}$。忽略三极管区电流的二次项。$$|I_D|\approx K V_{OD}D$$$$R_{on}\approx\frac{1}{K V_{OD}}$$这里 $D$ 是正向漏源压降。固定尺寸，过驱动越大，导通电阻越小。它和饱和区的 $r_o$ 含义不同。`);
+  add(80,region,'1-29、1-33',R`长沟道 MOS 管何时饱和？漏端夹断是否表示没有电流？`,
+    R`强反型时 $V_{OD}>0$，正向漏源压降 $D\ge V_{OD}$。NMOS 边界为 $V_{GD}=V_{THn}$，PMOS 边界为 $V_{DG}=|V_{THp}|$。$$|I_D|\approx\tfrac12 K V_{OD}^2$$上式忽略沟道长度调制。夹断后载流子仍被电场扫向漏端，电流继续流动。`);
+
+  add(81,curves,'1-35',R`固定正的 $V_{DS}$，增大 NMOS 的 $V_{GS}$，经过哪些区？改变体偏置或漏压时，夹断点怎样移动？`,
+    R`长沟道、忽略沟长调制。依次为截止、饱和、三极管区。饱和段是抛物线，进入三极管区后变为斜率 $KV_{DS}$ 的直线。夹断点满足$$V_{GS,*}=V_{TH}+V_{DS}$$$$I_{D,*}=K V_{DS}^2/2$$固定漏压，增大 $V_{SB}$ 使阈值升高，曲线右移，夹断点高度不变。固定体偏置，增大漏压使夹断点向右上方移动。`);
+  add(82,curves,'1-36',R`固定栅源电压和体偏置，已导通的 NMOS 跨导 $g_m$ 随 $V_{DS}$ 如何变化？`,
+    R`忽略沟道长度调制。先对 $V_{GS}$ 求偏导，再沿漏压横轴读图。三极管区 $g_m=KV_{DS}$，过原点线性上升。到 $V_{DS}=V_{OD}$ 后进入饱和区，$g_m=KV_{OD}$ 保持不变。两段连续。`);
+  add(83,curves,'1-40',R`弱反型下，如何由指数电流求 $g_m$ 和亚阈值摆幅 $S$？`,
+    R`对 NMOS，固定温度和体偏置，$V_{DS}$ 足够大时 $I_D\propto e^{V_{GS}/(nU_T)}$。$$g_m=\frac{I_D}{nU_T},\quad S=nU_T\ln 10$$$S$ 表示电流增加十倍需要的栅压增量。$n$ 是亚阈值因子，$U_T=kT/q$ 为热电压，室温约 26 mV。`);
+
+  add(84,model,'1-7、1-24',R`画出饱和 NMOS 四端低频小信号模型。取漏到源为正，如何写 $i_d$？`,
+    R`栅和体近似不取电流。两个受控电流源与 $r_o$ 均跨接在 D、S 之间。$$i_d=g_m v_{gs}+g_{mb}v_{bs}+\frac{v_{ds}}{r_o}$$三项系数分别是工作点处 $I_D$ 对 $V_{GS}$、$V_{BS}$、$V_{DS}$ 的偏导。若改用 $v_{sb}$，体效应项需带负号。`);
+  add(85,model,'1-17、1-25',R`饱和区已知电流、过驱动或尺寸，怎样选择 $g_m$ 公式？`,
+    R`长沟道强反型，$K=\mu C_{ox}(W/L)$。$$g_m=\frac{2|I_D|}{V_{OD}}\approx K V_{OD}\approx\sqrt{2K|I_D|}$$后两个近似忽略沟道长度调制。若电流模型带 $1+\lambda D$，固定漏压时 $g_m=K V_{OD}(1+\lambda D)$，$D$ 为正向漏源压降。`);
+  add(86,model,'1-34、2-13',R`NMOS 体端接地，源极电压升高时阈值怎样变？何时可以去掉 $g_{mb}v_{bs}$？`,
+    R`按 $\Phi_F>0$ 的记法，反向体偏置 $V_{SB}$ 增大时阈值升高。$$V_{TH}=V_{TH0}+\gamma(\sqrt{2\Phi_F+V_{SB}}-\sqrt{2\Phi_F})$$$$\frac{g_{mb}}{g_m}=\frac{\gamma}{2\sqrt{2\Phi_F+V_{SB}}}$$若 $\gamma=0$ 或 $v_{bs}=0$，体控源电流为零。仅体接地而源随信号动时，$v_{bs}=-v_s$，通常要保留该项。`);
+  add(87,model,'1-38、2-23',R`固定偏置电流和沟长，只增大宽度 $W$，$g_m$、$r_o$、本征增益怎样变？`,
+    R`长沟道强反型饱和，$\lambda$ 近似固定。$K$ 随 $W$ 增大，$V_{OD}$ 下降。由 $g_m\approx\sqrt{2K|I_D|}$ 和 $r_o\approx1/(\lambda|I_D|)$ 得 $g_m$ 及 $g_mr_o$ 均正比于 $\sqrt W$，$r_o$ 近似不变。`);
+  add(88,model,'1-39、2-23',R`固定 $W,L$，增大偏置电流幅值时，为什么跨导增大而本征增益下降？`,
+    R`长沟道强反型饱和，$\lambda$ 近似固定。令 $I=|I_D|$，$g_m\propto\sqrt I$，$r_o\propto1/I$，相乘得 $g_mr_o\propto1/\sqrt I$。例如电流变为 4 倍，三者分别变为 2 倍、1/4、1/2。`);
+  add(89,model,'1-38、1-39',R`固定 $V_{OD}$ 和 $L$，增大 $W$ 会提高本征增益吗？`,
+    R`长沟道强反型饱和，$\lambda$ 和漏压固定。$|I_D|$ 和 $g_m$ 均近似正比于 $W$，$r_o$ 近似反比于 $W$，故 $g_mr_o\approx 2/(\lambda V_{OD})$ 近似不变。注意这里偏置电流也在变。`);
+  add(90,model,'2-23',R`固定偏置电流与 $L$，通过减小 $W$ 增大 $V_{OD}$，本征增益如何变化？`,
+    R`长沟道强反型饱和，$\lambda$ 近似固定。$g_m=2|I_D|/V_{OD}$ 减小，$r_o\approx1/(\lambda|I_D|)$ 不变，本征增益随 $1/V_{OD}$ 下降。更大的过驱动还会占用更多饱和压降。`);
+
+  add(91,cap,'1-6、1-15',R`截止区 $C_{GS}$、$C_{GD}$ 还存在吗？`,
+    R`没有强反型沟道，简化模型中两项仅剩交叠。若 $C_{ov}$ 表示每侧单位宽度交叠电容，则 $C_{GS}\approx C_{GD}\approx WC_{ov}$。若忽略交叠，二者近似为零，栅体电容仍可能存在。`);
+  add(92,cap,'1-15、1-21',R`深三极管区，源漏两侧如何分配栅沟道电容？`,
+    R`漏源压降很小，沟道电荷近似均分。按每侧单位宽度交叠电容 $C_{ov}$ 计，$$C_{GS}\approx C_{GD}\approx\tfrac12 WLC_{ox}+WC_{ov}$$$C_{ox}$ 为单位面积栅氧电容。一般三极管区不一定均分。`);
+  add(93,cap,'1-21、1-22',R`长沟道 MOS 饱和区，$C_{GS}$ 和 $C_{GD}$ 各为多少？`,
+    R`漏端夹断。沟道贡献主要归到源端，漏侧仍有交叠。$$C_{GS}\approx\tfrac23WLC_{ox}+WC_{ov}$$$$C_{GD}\approx WC_{ov}$$若题给的是单侧总交叠电容，直接相加，无须再乘宽度。`);
+  add(94,cap,'1-13',R`如何由 MOS 版图求 $C_{DB}$ 和 $C_{SB}$？图中两个栅共用漏区，应该数几次？`,
+    R`先按接线分清源、漏，再对每块扩散区计算底面与侧壁之和。$$C_{DB}=C_j A_D+C_{jsw}P_D$$源区同理。$A$ 为面积，$P$ 按题设取有效侧壁周长。图中中间的共享漏区只算一次，左右源区并联相加。若题目排除栅侧边，不能直接套完整矩形周长。`);
+  add(95,cap,'1-37',R`如何从短路电流增益推导 MOS 管的特征频率 $f_T$？`,
+    R`在饱和偏置附近，源、体交流接地，漏端交流短路。忽略栅体电容与栅漏电容到漏端的直接馈通电流。$$i_g=j\omega(C_{GS}+C_{GD})v_g,\quad i_d\approx g_mv_g$$令 $|i_d/i_g|=1$，得$$f_T\approx\frac{g_m}{2\pi(C_{GS}+C_{GD})}$$忽略交叠时可再代入 $C_{GS}\approx 2WLC_{ox}/3$、$C_{GD}\approx0$。单管 $f_T$ 与放大器的带宽要区分。`);
+
+  add(96,diode,'2-13、2-25、2-33',R`共源级上方为栅漏短接的 NMOS M2，体接地，源接输出。等效负载和电压增益怎样求？`,
+    R`M2 栅、漏接电源，$v_{gs2}=v_{bs2}=-v_{out}$。两管饱和。$$r_L=\frac{1}{g_{m2}+g_{mb2}+1/r_{o2}}$$$$A_v=-g_{m1}(r_{o1}\parallel r_L)$$忽略沟道长度调制时 $A_v=-g_{m1}/(g_{m2}+g_{mb2})$。第 7 张的 PMOS 上管源体均接电源，故无这一体效应项。`);
+  add(97,reuse,'2-16',R`互补共源级上下两栅共接输入、两漏共接输出，为什么两管跨导相加？同时饱和的条件是什么？`,
+    R`输入升高，NMOS M1 下拉增强，PMOS M2 上拉减弱，输出一起向下变化。两管均饱和、无额外负载时$$A_v=-(g_{m1}+g_{m2})(r_{o1}\parallel r_{o2})$$先要求 $V_{THn}<V_{in}<V_{DD}-|V_{THp}|$，再查$$V_{in}-V_{THn}\le V_{out}\le V_{in}+|V_{THp}|$$与第 59 张双 NMOS 的接法不同。`);
+
+  add(98,input,'2-1、2-8',R`共源级的低频输入电阻是多少？若偏置电阻 $R_B$ 接至固定偏置电压呢？`,
+    R`忽略栅漏电流和寄生电容时，栅端开路，$R_{in}\to\infty$。若如图接偏置电阻，固定偏置端为交流地，$R_{in}\approx R_B$。栅漏间若跨接反馈电阻要另算。`);
+  add(99,input,'2-4、2-8',R`源跟随器的输入电阻和输出电阻分别从哪看？`,
+    R`栅极输入，低频忽略栅漏电流且无偏置电阻时 $R_{in}\to\infty$。从源极看是输出电阻，输入置零后$$R_{out}=\frac{1}{g_m+g_{mb}}\parallel r_o\parallel R_S$$低输出电阻有利于驱动负载。`);
+  add(100,input,'2-6、2-8',R`栅、体交流接地，漏极经 $R_D$ 接电源。从共栅级源端看进去的输入电阻是多少？`,
+    R`令注入源端的电流为 $i_{in}$。因栅、体不取电流，$v_{out}=i_{in}R_D$。由源端列式得$$R_{in}=\frac{r_o+R_D}{1+(g_m+g_{mb})r_o}$$当 $R_D\ll r_o$ 且 $(g_m+g_{mb})r_o\gg1$ 时，约为 $1/(g_m+g_{mb})$。若 $R_D=r_o$ 则约为该值的两倍。`);
+  add(101,input,'2-6、2-8、2-15',R`共栅级前接内阻为 $R_S$ 的信号源，从信号源算起的增益与输出电阻怎么求？`,
+    R`输入端电阻 $R_{in}$ 从 M1 源极看入，不含 $R_S$。考虑信号源分压后$$\frac{v_{out}}{v_{sig}}=\frac{R_D}{R_S+R_{in}}$$求输出电阻时 $v_{sig}$ 置零，仍保留 $R_S$。$$R_{out}=R_D\parallel[r_o+R_S+(g_m+g_{mb})r_oR_S]$$当 $R_S=0$，回到第 14 张。`);
+
+  add(102,differential,'3-2、3-8',R`理想恒定尾电流，两输入管均饱和。设 $v_{id}=v_1-v_2$，整对差模跨导 $(i_{d1}-i_{d2})/v_{id}$ 怎么求？`,
+    R`忽略体效应和沟道长度调制。因 $i_{d2}=-i_{d1}$，有 $v_{id}=i_{d1}(1/g_{m1}+1/g_{m2})$。$$G_m=\frac{2g_{m1}g_{m2}}{g_{m1}+g_{m2}}$$匹配且平衡时等于单管 $g_m=\sqrt{KI_{SS}}$，每管按 $I_{SS}/2$ 计算。单侧电流的跨导幅值只有一半。`);
+  add(103,differential,'3-8',R`对称 NMOS 差分对，电阻负载、纯差模激励。定义 $v_{id}=v_1-v_2$，左端输出的增益是多少？`,
+    R`平衡点附近两栅分别加 $\pm v_{id}/2$，公共源点是交流虚地。左管电流随 $v_{id}$ 增大，左端输出降低。$$\frac{v_{o1}}{v_{id}}=-\frac{g_m}{2}(R_D\parallel r_o)$$忽略沟道长度调制时为 $-g_mR_D/2$。`);
+  add(104,differential,'3-8',R`对称 NMOS 差分对，电阻负载、纯差模激励。定义 $v_{id}=v_1-v_2$，右端输出的增益是多少？`,
+    R`右栅小信号为 $-v_{id}/2$。右管电流减小，电阻上的压降减小，右端输出升高。$$\frac{v_{o2}}{v_{id}}=+\frac{g_m}{2}(R_D\parallel r_o)$$忽略沟道长度调制时为 $+g_mR_D/2$。`);
+  add(105,differential,'3-8、3-16、3-17',R`匹配的电阻负载差分对，输入和输出均按左减右定义。双端差模增益为什么没有 $1/2$？`,
+    R`平衡点纯差模下两路输出等幅反相。相减时幅值加倍，抵消每侧输入的一半。$$A_d=\frac{v_{o1}-v_{o2}}{v_1-v_2}=-g_m(R_D\parallel r_o)$$调换输出相减次序，增益变正。$g_m$ 和 $r_o$ 均按单支电流计算。`);
+  add(106,differential,'3-8',R`匹配 NMOS 差分对，增大宽长比或增大尾电流，差分电流曲线的原点斜率、转向边界和平台怎样变？`,
+    R`忽略体效应和沟长调制。$$G_{m0}=\sqrt{KI_{SS}},\quad V_L=\sqrt{2I_{SS}/K}$$固定 $I_{SS}$，增大 $W/L$，原点更陡，边界更近，平台不变。固定尺寸，增大 $I_{SS}$，原点更陡，边界更远，平台幅值也变大。`);
+  add(107,swing,'3-8、3-9',R`NMOS 差分对两侧电阻接电源，已给定 $R_D$ 和恒定尾电流。单端输出下限要比较哪两个约束？`,
+    R`按输入共模近似估算。每侧电流不超过 $I_{SS}$，且导通的输入管需饱和。$$V_{min}\approx\max(V_{in,CM}-V_{THn},V_{DD}-I_{SS}R_D)$$$$V_{max}\approx V_{DD},\quad V_Q=V_{DD}-I_{SS}R_D/2$$假设尾源正常，工作点可行。精确大信号边界要用各管瞬时栅压并同时检查另一侧。`);
+  add(108,swing,'3-16、3-17',R`PMOS 差分对两侧电阻接地，已给定 $R_D$ 和恒定尾电流。单端输出上限还会受什么限制？`,
+    R`支路电流不超过 $I_{SS}$，按共模近似估计输入管饱和边界，并限制在电源轨内。$$V_{max}\approx\min(V_{in,CM}+|V_{THp}|,I_{SS}R_D,V_{DD})$$$$V_{min}\approx0,\quad V_Q=I_{SS}R_D/2$$尾源须正常工作。第 61 张是可选 $R_D$ 的设计题，这里是给定 $R_D$。精确计算要用瞬时栅压。`);
+  add(109,swing,'3-8、3-16、3-17',R`两路输出围绕同一静态点等幅反相变化，单端峰值、单端峰峰值和双端峰峰值怎样换算？`,
+    R`先确认 $V_Q$ 在允许范围内，单端最大对称峰值为$$a=\min(V_Q-V_{min},V_{max}-V_Q)$$单端峰峰值为 $2a$。差分输出 $v_{o1}-v_{o2}$ 的峰值为 $2a$、峰峰值为 $4a$。只有两路等幅反相时才直接翻倍。`);
+  add(110,swing,'3-8、3-9、3-16、3-17',R`如何由最大对称摆幅反推差分对的负载电阻？`,
+    R`恒定尾电流，按共模估算饱和边界，设可用单端电压区间宽度为 $H$。NMOS 上拉电阻时 $H=V_{DD}-\max(0,V_{in,CM}-V_{THn})$。PMOS 下拉电阻时 $H=\min(V_{DD},V_{in,CM}+|V_{THp}|)$。静态点取中点，故$$I_{SS}R_D=H,\qquad R_D=H/I_{SS}$$还要复核尾源余量和输入管实际瞬时饱和条件。`);
+
+  // Every row drills a distinct card, so pinning, hiding and quizzing share the same ID.
+  const row = (i,id,...data) => topics[i].rows.push([id,...data]);
+  row(0,96,'共源级','NMOS 二极管负载',R`R_{out}=r_{o1}\parallel r_L;r_L=\dfrac1{g_{m2}+g_{mb2}+1/r_{o2}}`,'M2 栅漏同接电源，体端接地。','CS');
+  row(0,101,'共栅级','信号源带内阻',R`R_{out}=R_D\parallel R_X;R_X=r_o+R_S+(g_m+g_{mb})r_oR_S`,'独立源置零，源极仍经内阻接交流地。','CG');
+  row(1,97,'互补共源级','两栅共接输入',R`A_v=-(g_{m1}+g_{m2})(r_{o1}\parallel r_{o2})`,'上下管同时饱和，两漏相连。','CS');
+  row(1,96,'共源级','NMOS 二极管负载',R`A_v=-\dfrac{g_{m1}}{g_{m2}+g_{mb2}}`,'忽略沟长调制，上管体端接地。','CS');
+  row(2,102,'差分对','双端电流差',R`G_m=\dfrac{2g_{m1}g_{m2}}{g_{m1}+g_{m2}}`,'恒定尾电流，忽略沟长调制和体效应。','差分');
+  row(3,107,'NMOS 输入','电阻上接电源',R`V_{min}\approx\max(V_{in,CM}-V_{THn},V_{DD}-I_{SS}R_D);V_{max}\approx V_{DD}`,'按共模估算，取饱和与电流限制中较高的下限。','差分');
+  row(3,108,'PMOS 输入','电阻下接地',R`V_{max}\approx\min(V_{in,CM}+|V_{THp}|,I_{SS}R_D,V_{DD});V_{min}\approx0`,'已知电阻时还要看最大支路电流。按共模估算。','差分');
+  row(3,109,'对称差分对','峰值与峰峰值',R`V_{pp,SE}=2a;\quad V_{pp,diff}=4a`,'a 是单端峰值，两路等幅反相。','差分');
+  row(5,106,'曲线变化','原点斜率与转向边界',R`G_{m0}=\sqrt{KI_{SS}};V_L=\sqrt{2I_{SS}/K}`,'固定尾电流加宽输入管，斜率增大，边界靠近原点。','差分');
+
+  topics.push(
+    {name:'MOS 工作区',symbol:'I_D',color:'teal',ref:76,head:'工作区',aliases:['工作区','判区'],
+     tip:R`$D$ 表示正向漏源压降，NMOS 取 $V_{DS}$，PMOS 取 $V_{SD}$。$K=\mu C_{ox}(W/L)$。按长沟道理想分段模型，先判导通，再判夹断。`,rows:[
+      [77,'截止区','未达到强反型',R`V_{OD}\le0;\lvert I_D\rvert\approx0`,'真实器件仍有亚阈值电流。','MOS'],
+      [78,'三极管区','电阻区',R`0\le D<V_{OD};|I_D|=K(V_{OD}D-D^2/2)`,'沟道一直延伸到漏端。','MOS'],
+      [79,'深三极管区','压控电阻',R`0\le D\ll V_{OD};R_{on}\approx1/(KV_{OD})`,'三极管区的特例，忽略漏压二次项。','MOS'],
+      [80,'饱和区','漏端夹断',R`D\ge V_{OD}>0;|I_D|=KV_{OD}^2/2`,'忽略沟道长度调制。夹断后仍有电流。','MOS']
+     ]},
+    {name:'寄生电容',symbol:'C_{gs}',color:'violet',ref:95,head:'工作区',aliases:['Cgd','Cgs','电容分配'],
+     tip:'表中只列沟道对栅源、栅漏电容的贡献。考虑交叠时，两侧各加一份交叠电容。截止时栅体电容仍可能存在。',rows:[
+      [91,'截止区','忽略交叠',R`C_{GS}\approx0;\ C_{GD}\approx0`,'无强反型沟道。','MOS'],
+      [92,'深三极管区','忽略交叠',R`C_{GS}\approx C_{GD}\approx\tfrac12 WLC_{ox}`,'漏压很小，沟道电荷近似均分。','MOS'],
+      [93,'饱和区','忽略交叠',R`C_{GS}\approx\tfrac23 WLC_{ox};C_{GD}\approx0`,'长沟道模型，漏端夹断。','MOS']
+     ]},
+    {name:'输入电阻',symbol:'R_{in}',color:'blue',ref:100,aliases:['输入阻抗'],tip:'先找输入端。栅端低频近似开路，源端有跨导反馈。外接偏置电阻要算入，信号源内阻单独处理。',rows:[
+      [98,'共源级','栅极输入',R`R_{in}\approx R_B`,'图中有偏置电阻。移除后趋于无穷大。','CS'],
+      [99,'共漏级','栅极输入',R`R_{in}\to\infty`,'无栅极偏置电阻，忽略栅漏电流与电容。','CD'],
+      [100,'共栅级','源极输入',R`R_{in}=\dfrac{r_o+R_D}{1+(g_m+g_{mb})r_o};R_{in}\approx\dfrac1{g_m+g_{mb}}`,R`近似要求 $R_D\ll r_o$ 且 $(g_m+g_{mb})r_o\gg1$。`,'CG']
+     ]},
+    {name:'偏置与增益',symbol:'g_mr_o',color:'orange',ref:85,head:'变化条件',aliases:['偏置变化','本征增益','参数变化'],
+     tip:R`按平方律估算跨导，按一阶沟道长度调制估算输出电阻。$A_0=g_mr_o$ 为本征增益，$I=|I_D|$。横箭头表示近似不变。`,rows:[
+      [32,'沟长增加',R`固定 $I$、$W/L$`,R`g_m\ \rightarrow,\quad r_o\uparrow;\ A_0\uparrow`,R`宽长同比增加，$|\lambda|$ 减小。横箭头表示近似不变。`,'L'],
+      [87,'宽度增加',R`固定 $I$、$L$`,R`g_m\uparrow,\quad r_o\ \rightarrow;A_0\propto\sqrt W`,'过驱动下降，跨导随宽度的平方根增加。','W'],
+      [88,'电流增加',R`固定 $W$、$L$`,R`g_m\propto\sqrt I,\quad r_o\propto1/I;A_0\propto1/\sqrt I`,'输出电阻下降得更快，本征增益减小。','I'],
+      [89,'宽度增加',R`固定 $V_{OD}$、$L$`,R`g_m\propto W,\quad r_o\propto1/W;A_0\ \rightarrow`,'电流同步增大，两项相互抵消。','W'],
+      [90,'过驱动增加',R`固定 $I$、$L$`,R`g_m\propto1/V_{OD},\quad r_o\ \rightarrow;A_0\propto1/V_{OD}`,'减小宽度，增益和饱和余量都下降。','MOS']
+     ]},
+    {name:'共源级负载',symbol:'r_L',color:'cyan',ref:96,head:'负载接法',aliases:['五种负载','负载对比'],
+     tip:'五种接法都由下管 M1 放大。上管若为二极管连接，先找随输出摆动的端子。两条二极管增益近似都忽略沟长调制。',rows:[
+      [3,'电阻','漏极接电阻',R`r_L=R_D;A_v=-g_m(R_D\parallel r_o)`,'图中只有输入管 M1。','CS'],
+      [96,'NMOS','二极管连接',R`r_L=\dfrac{1}{g_{m2}+g_{mb2}+1/r_{o2}};A_v\approx-\dfrac{g_{m1}}{g_{m2}+g_{mb2}}`,'栅漏接电源，体接地，源极跟随输出。','CS'],
+      [7,'PMOS','二极管连接',R`r_L=\dfrac1{g_{m2}+1/r_{o2}};A_v\approx-\dfrac{g_{m1}}{g_{m2}}`,'栅漏接输出，源和体都接电源。','CS'],
+      [4,'理想电流源','交流开路',R`r_L\to\infty;A_v=-g_mr_o`,'保留输入管的有限输出电阻。','CS'],
+      [5,'PMOS','固定栅偏置',R`r_L=r_{o2};A_v=-g_{m1}(r_{o1}\parallel r_{o2})`,'栅、源、体交流接地，只留下输出电阻。','CS']
+     ]},
+    {name:'单端与双端',symbol:'A_d',color:'pink',ref:105,aliases:['单端双端','差分取出方式','差分输出','差模增益'],
+     tip:R`输入定义为左栅减右栅。前三行是匹配电阻负载、平衡点纯差模，$R=R_D\parallel r_o$。换成电流镜时，先看它是否复制左支路的信号。`,rows:[
+      [103,'左单端','电阻负载',R`v_{o1}/v_{id}=-g_mR/2`,'左管电流增大，输出降低。','差分'],
+      [104,'右单端','电阻负载',R`v_{o2}/v_{id}=+g_mR/2`,'右管电流减小，输出升高。','差分'],
+      [105,'双端','电阻负载 · 左减右',R`(v_{o1}-v_{o2})/v_{id}=-g_mR`,'相减抵消输入的二分之一。','差分'],
+      [48,'右单端','1∶1 信号电流镜',R`A_v\approx+g_m(r_{o2}\parallel r_{o4})`,'左右交流贡献相加。','差分'],
+      [50,'右单端','独立参考支路',R`|A_v|\approx(g_m/2)R_{out};R_{out}\approx(2r_{on})\parallel r_{op}`,'左管漏极接电源，镜子不复制左管的信号。','差分']
+     ]}
+  );
+}
+
 const icons={
  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
  moon:'<path d="M21 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10z"/>',
@@ -3711,7 +3873,7 @@ const circuitDiagrams = (() => {
       `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="currentColor" stroke-width="1.9"/>`+
       path(`M${x} ${y-7}v13m-4 -5 4 6 4 -6`)+text(x+18*side,y+4,label,C,side>0?'start':'end');
   }
-  function mos(type,x,y,label,flip=false) {
+  function mos(type,x,y,label,flip=false,body=false) {
     const p = type==='p';
     const sign=flip?-1:1;
     const gateShape = p
@@ -3719,11 +3881,11 @@ const circuitDiagrams = (() => {
       : '<path d="M-30 0H-18"/>';
     const arrow = p ? '-11.5,-12 -4,-16 -4,-8' : '-1.5,12 -9,8 -9,16';
     // Local coordinates always use a left-facing gate. Labels do not mirror.
-    return `<g data-mos="${label}" data-kind="${type}" transform="translate(${x} ${y}) scale(${sign} 1)">
+    return `<g data-mos="${label}" data-kind="${type}" ${body?'data-body="explicit" ':''}transform="translate(${x} ${y}) scale(${sign} 1)">
       <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">${gateShape}
         <path d="M-18 -12V12M-13 -14V14M0 -20V-12H-13M0 20V12H-13"/>
       </g><polygon fill="currentColor" points="${arrow}"/></g>`+
-      text(x+8*sign,y+4,label,C,flip?'end':'start');
+      text(x+8*sign,body?y-7:y+4,label,C,flip?'end':'start');
   }
   const nmos = (x,y,label,flip) => mos('n',x,y,label,flip);
   const pmos = (x,y,label,flip) => mos('p',x,y,label,flip);
@@ -4011,6 +4173,184 @@ const circuitDiagrams = (() => {
   add([74],'transfer_right','差分输入位于右侧平台',transfer('right'),340,226);
   add([75],'transfer_tangent','差分电流与原点切线 · 蓝色为平方律曲线',transfer('tangent'),340,226);
 
+  // Optional fourth terminal. The body touches the middle of the channel,
+  // never either horizontal diffusion lead. Source arrows stay on the source.
+  function four(type,x,y,name) {
+    return mos(type,x,y,name,false,true)+wire(x-13,y,x+32,y,ACC);
+  }
+  function device(type,x,y,name) {
+    const p=type==='p';
+    return four(type,x,y,name)+gate(x,y,'G',false,IN,43)+
+      wire(x,y-20,x,y-41)+port(x,y-41,C)+center(x,y-50,p?'S':'D',C)+
+      wire(x,y+20,x,y+41)+port(x,y+41,C)+center(x,y+60,p?'D':'S',C)+
+      port(x+32,y,ACC)+text(x+40,y+4,'B',ACC);
+  }
+  add([76],'four_pins','四端器件 · B 为体端，箭头位于源端',
+    device('n',87,74,'N')+device('p',247,74,'P')+path('M167 12V158',muted,1,'3 5')+
+    center(87,158,'NMOS',IN,14)+center(247,158,'PMOS',OUT,14),334,172);
+  add([85,86,87,88,89,90],'four_n','NMOS · 左为四端符号，右为沟道尺寸俯视图',
+    device('n',82,75,'M1')+path('M150 12V139',muted,1,'3 5')+
+    '<rect x="173" y="44" width="100" height="68" fill="'+ACC+'" fill-opacity=".11" stroke="'+ACC+'"/>'+
+    '<rect x="209" y="35" width="28" height="86" fill="'+IN+'" fill-opacity=".7"/>'+
+    center(191,82,'S',C)+center(255,82,'D',C)+center(223,137,'G',IN)+
+    center(223,19,'L',IN,14)+path('M209 27h28M209 23v8M237 23v8',IN,1.5)+
+    path('M284 44v68M280 44h8M280 112h8',ACC,1.5)+center(300,83,'W',ACC,14),320,153);
+
+  // Sample the equations rather than stretching a common drawing.
+  function plot(a,b,f,color=IN,width=3){
+    let d='';
+    for(let k=0;k<=120;k++){
+      const u=a+(b-a)*k/120;
+      d+=(k?'L':'M')+u.toFixed(2)+' '+f(u).toFixed(2)+' ';
+    }
+    return path(d,color,width);
+  }
+  const axes=(x,y)=>path('M36 12V137H302m-6 -4 6 4 -6 4M32 18l4 -6 4 6',C,1.5)+
+    text(45,22,y,C)+text(302,157,x,C,'end')+text(27,152,'0',muted,'end');
+  function regions(part){
+    const f=x=>137-94*(1-Math.max(0,1-(x-36)/140)**2);
+    const graph=axes('D','|ID|');
+    if(part==='off')return graph+path('M36 137H289',OUT,3.2)+center(162,86,'未形成强反型沟道',muted,13);
+    const [a,b]=part==='tri'?[36,176]:part==='deep'?[36,57]:[176,288];
+    return graph+path('M176 137V43',muted,1.3,'4 4')+center(176,157,'VOD',ACC)+
+      plot(36,288,f,IN,2.2)+plot(a,b,f,OUT,4)+dot(176,43,ACC);
+  }
+  for(const [id,part,title] of [[77,'off','截止'],[78,'tri','三极管区'],[79,'deep','深三极管区'],[80,'sat','饱和区']]){
+    add([id],'region_'+part,title+' · 固定栅源电压，D 为正向漏源压降',regions(part),320,170);
+  }
+  // Fixed VDS: the curve is quadratic up to VOD=VDS, then linear.
+  function gateCurve(start,color){
+    const f=x=>{
+      const u=Math.max(0,(x-start)/98);
+      return 137-35*(u<=1?u*u:2*u-1);
+    };
+    return plot(36,288,f,color,2.6)+dot(start+98,102,color)+
+      path('M'+(start+98)+' 102V137',color,1,'3 4');
+  }
+  add([81],'gate_sweep','固定漏压 · 圆点为夹断边界，体偏置增大时右移',
+    axes('VGS','ID')+gateCurve(82,IN)+gateCurve(127,OUT)+
+    path('M88 60h57m-6 -4 6 4 -6 4',ACC,1.5)+center(116,48,'VSB ↑',ACC)+
+    center(82,156,'VTH1',IN)+center(127,156,'VTH2',OUT),320,170);
+  add([82],'gm_sweep','固定栅源电压 · 忽略沟道长度调制',
+    axes('VDS','gm')+path('M36 46H176V137',muted,1.2,'4 4')+
+    path('M36 137L176 46H290',IN,3)+dot(176,46,ACC)+center(176,157,'VOD',ACC)+
+    text(91,38,'K·VOD',ACC),320,170);
+  add([83],'weak_slope','弱反型 · 纵轴为对数刻度',
+    axes('VGS','log₁₀ ID')+path('M59 132L277 23',IN,3)+
+    path('M36 112H99V137M36 62H199V137',muted,1.2,'4 4')+
+    dot(99,112,OUT)+dot(199,62,OUT)+text(29,116,'I',C,'end')+text(29,66,'10I',C,'end')+
+    path('M99 149H199m-6 -4 6 4 -6 4M105 145l-6 4 6 4',OUT,1.5)+center(149,166,'S',OUT),320,176);
+
+  function dependent(x,y1,y2,label){
+    const m=(y1+y2)/2;
+    return wire(x,y1,x,m-18)+wire(x,m+18,x,y2)+
+      path('M'+x+' '+(m-18)+'l14 18 -14 18 -14 -18Z')+
+      path('M'+x+' '+(m-8)+'v16m-4 -5 4 6 4 -6',IN,1.7)+text(x+20,m+4,label,IN);
+  }
+  const contact=(x,y,label,c)=>port(x,y,c)+text(x-9,y+4,label,c,'end');
+  add([84],'model_4t','低频小信号 · G、B 为开路控制端',
+    contact(47,55,'G',IN)+text(57,59,'vgs',IN)+contact(47,112,'B',ACC)+text(57,116,'vbs',ACC)+
+    wire(106,32,278,32)+wire(106,136,278,136)+
+    dependent(106,32,136,'gm·vgs')+dependent(194,32,136,'gmb·vbs')+
+    resistor(278,32,136,'ro')+wire(194,32,194,12)+port(194,12,C)+text(204,16,'D')+
+    wire(194,136,194,156)+port(194,156,C)+text(204,160,'S')+dot(194,32)+dot(194,136),320,173);
+
+  function channel(kind){
+    const fill=(x,y,w,h,c,a=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" opacity="'+a+'"/>';
+    return fill(21,77,278,68,muted,.10)+path('M21 77H299V145H21Z',muted,1.3)+
+      fill(40,77,57,34,IN,.19)+fill(223,77,57,34,OUT,.20)+
+      path('M40 77V111H97V77M223 77V111H280V77',C,1.3)+
+      center(68,99,'n⁺',IN,15)+center(252,99,'n⁺',OUT,15)+
+      fill(89,61,142,10,ACC,.68)+path('M89 74H231',muted,2)+
+      wire(68,77,68,42)+wire(252,77,252,42)+wire(160,61,160,29)+
+      center(68,34,'S',IN,14)+center(252,34,'D',OUT,14)+center(160,21,'G',ACC,14)+
+      (kind==='tri'?fill(97,77,126,7,IN,.86):kind==='sat'?'<path d="M97 77H221Q169 85 97 86Z" fill="'+IN+'"/>':'')+
+      center(160,129,'p 型衬底',muted);
+  }
+  for(const [id,kind,label] of [[91,'off','截止区'],[92,'tri','深三极管区'],[93,'sat','饱和区']]){
+    add([id],'channel_'+kind,'NMOS 剖面示意 · '+label,channel(kind),320,161);
+  }
+  add([94],'shared_drain','双指版图示意 · 同名端子在外部相连',
+    '<rect x="34" y="44" width="252" height="78" fill="'+ACC+'" fill-opacity=".10" stroke="'+ACC+'" stroke-width="1.6"/>'+
+    [106,214].map(x=>'<rect x="'+(x-8)+'" y="18" width="16" height="130" fill="'+IN+'" fill-opacity=".8"/>'+center(x,166,'G',IN)).join('')+
+    [66,160,254].map((x,i)=>center(x,72,i===1?'D':'S',i===1?OUT:IN,15)+
+      '<rect x="'+(x-5)+'" y="87" width="10" height="10" fill="'+C+'"/>').join(''),320,178);
+  add([95],'ft_test','短路电流增益 · 漏、源、体均为交流地',
+    terminal(83,50,44,'G',IN)+wire(83,50,142,50)+dot(83,50)+
+    wire(83,50,83,89)+wire(70,89,96,89)+wire(70,96,96,96)+
+    wire(83,96,83,133)+ground(83,133)+text(100,97,'Cgs',ACC)+
+    wire(142,37,142,63)+wire(149,37,149,63)+wire(149,50,207,50)+center(146,26,'Cgd',ACC)+
+    dependent(207,50,133,'gm·vg')+ground(207,133)+dot(207,50)+
+    wire(207,50,276,50)+wire(276,50,276,69)+ground(276,69)+text(207,40,'D',C,'middle')+
+    path('M49 34h30m-6 -4 6 4 -6 4',IN,1.6)+center(63,23,'ig',IN)+
+    path('M266 34h-36m6 -4 -6 4 6 4',OUT,1.6)+center(248,23,'id',OUT),320,155);
+  // M2 D=G=VDD, S=Vout, B=ground. M1 S=B=ground.
+  function bodyGround(x,y,end){
+    return wire(x+32,y,end,y,ACC)+wire(end,y,end,y+13,ACC)+ground(end,y+13)+
+      text(end+8,y+3,'B',ACC);
+  }
+  add([96],'cs_n_diode','NMOS 二极管负载 · M2 体接地，源接输出',
+    supply(122)+wire(122,21,122,36)+four('n',122,56,'M2')+
+    wire(92,56,74,56)+wire(74,56,74,28)+wire(74,28,122,28)+dot(122,28)+
+    bodyGround(122,56,181)+wire(122,76,122,113)+tap(122,94,191)+
+    four('n',122,133,'M1')+bodyTie(122,133,29)+gate(122,133,'Vin',false,IN)+
+    wire(122,153,122,174)+ground(122,174),263,196);
+
+  // Both gates at Vin. The PMOS body is tied to its source (VDD),
+  // and the NMOS body to its source (ground), independent of the drains.
+  function bodyTie(x,y,dy){
+    return wire(x+32,y,x+42,y,ACC)+wire(x+42,y,x+42,y+dy,ACC)+
+      wire(x+42,y+dy,x,y+dy,ACC)+dot(x,y+dy)+text(x+50,y+4,'B',ACC);
+  }
+  add([97],'cs_complement','互补共源级 · 两栅接输入，两漏接输出',
+    supply(129)+wire(129,21,129,38)+four('p',129,58,'M2')+bodyTie(129,58,-28)+
+    wire(129,78,129,112)+tap(129,95,190)+four('n',129,132,'M1')+bodyTie(129,132,28)+
+    wire(129,152,129,173)+ground(129,173)+
+    wire(99,58,75,58,IN)+wire(75,58,75,132,IN)+wire(75,132,99,132,IN)+
+    terminal(75,95,46,'Vin',IN)+dot(75,95,IN),261,194);
+
+  add([98],'cs_rin','共源级 · 栅极经 RB 接固定偏置',
+    supply(155)+resistor(155,21,81,'RD')+wire(155,81,155,106)+tap(155,91,208)+
+    nmos(155,126,'M1')+wire(155,146,155,174)+ground(155,174)+
+    terminal(125,126,51,'Vin',IN)+dot(82,126,IN)+resistor(82,53,126,'RB',-1)+
+    wire(82,53,82,33)+port(82,33,C)+center(82,24,'VB',C),272,195);
+  add([100],'cg_rin','共栅级 · 体接地，从 Vin 看入源端',
+    supply(145)+resistor(145,21,79,'RD')+wire(145,79,145,99)+tap(145,88,204)+
+    four('n',145,119,'M1')+bodyGround(145,119,200)+gate(145,119,'VB')+
+    wire(145,139,145,169,IN)+port(145,169,IN)+text(154,173,'Vin',IN)+
+    path('M125 170v-26m-4 6 4 -6 4 6',IN,1.6)+text(116,161,'iin',IN,'end'),267,189);
+  add([101],'cg_source','共栅级 · Vin 为源极电压，Vsig 为信号源电压',
+    supply(158)+resistor(158,21,79,'RD')+wire(158,79,158,99)+tap(158,88,214)+
+    four('n',158,119,'M1')+bodyGround(158,119,213)+gate(158,119,'VB')+
+    wire(158,139,158,166)+bridge(60,158,166,'RS')+terminal(60,166,48,'Vsig',IN)+
+    dot(158,166,IN)+text(169,170,'Vin',IN),274,190);
+
+  // Keep single-output and differential readouts visibly distinct.
+  function readout(side){
+    const a=side!=='right', b=side!=='left';
+    return resistorPair(false)+
+      (a?center(55,73,side==='both'?'＋':'取此端',OUT,13):'')+
+      (b?center(275,73,side==='both'?'−':'取此端',OUT,13):'');
+  }
+  add([103],'left_output','电阻负载 · 取 M1 漏端',readout('left'),330,222);
+  add([104],'right_output','电阻负载 · 取 M2 漏端',readout('right'),330,222);
+  add([105],'both_outputs','双端输出 · Vo1 − Vo2',readout('both'),330,222);
+  add([109],'diff_swing','两端等幅反相 · 虚线为共同静态点',
+    path('M29 86H305',muted,1.3,'4 4')+text(24,90,'VQ',muted,'end')+
+    plot(37,289,x=>86-48*Math.sin(Math.PI*(x-37)/126),IN)+
+    plot(37,289,x=>86+48*Math.sin(Math.PI*(x-37)/126),OUT)+
+    center(100,24,'Vo1',IN,14)+center(226,24,'Vo2',OUT,14)+
+    path('M100 38V86m-4 -6 4 6 4 -6M96 44l4 -6 4 6',ACC,1.6)+text(108,68,'a',ACC),
+    320,158);
+  // Exact reuse of existing circuits and the normalized transfer characteristic.
+  add([110],'swing_design','按最大摆幅反求 RD · 上图 NMOS，下图 PMOS',
+    resistorPair(false)+path('M24 224H306',muted,1,'3 5')+
+    '<g transform="translate(0 228)">'+resistorPair(true)+'</g>',330,449);
+  for(const [id,key] of [[99,'cd_rs'],[102,'diff_nmos_rd'],[106,'transfer_tangent'],[107,'diff_nmos_rd'],[108,'diff_pmos_rd']]){
+    if(map[id]||!specs[key])throw Error('Invalid diagram alias '+id);
+    map[id]=key;
+  }
+
   function get(cardId) {
     return specs[map[cardId]] || null;
   }
@@ -4099,10 +4439,19 @@ const cosSync=(()=>{
  /* LWW CRDT records (compatible with cloud/review/records.js) */
  function validRecords(r){
   return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.entries(r).every(([k,v])=>
-   /^[sm](?:[1-9]|[1-6][0-9]|7[0-5])$/.test(k)&&Array.isArray(v)&&v.length===3&&
+   /^[sm][1-9]\d*$/.test(k)&&Number(k.slice(1))<=cards.length&&Array.isArray(v)&&v.length===3&&
    Number.isSafeInteger(v[0])&&v[0]>0&&v[0]<4102444800000&&
    typeof v[1]==='string'&&/^[0-9a-f]{16}$/.test(v[1])&&
    Number.isInteger(v[2])&&v[2]>=0&&v[2]<=(k[0]==='s'?1:2));
+ }
+ // Keep the legacy partition readable by v4 clients, which reject the entire
+ // map if a single key exceeds 75. No second COS object or permission needed.
+ function serialize(records){
+  const data={v:1,updatedAt:Date.now(),records:{},supplement:{}};
+  for(const [k,v] of Object.entries(records)){
+   (Number(k.slice(1))<=75?data.records:data.supplement)[k]=v;
+  }
+  return JSON.stringify(data);
  }
  function mergeRecords(left,right){
   const out={...left};
@@ -4197,9 +4546,10 @@ const cosSync=(()=>{
    throw new Error(m?'COS '+m[1]+' ('+res.status+')':'COS 请求失败 ('+res.status+')');
   }
   if(method==='GET'){
-   const data=await res.json().catch(()=>({}));
-   const recs=data&&typeof data.records==='object'?data.records:data;
-   return {missing:false,records:validRecords(recs)?recs:{}};
+   const data=await res.json();
+   const recs=data?.records??data, extra=data?.supplement??{};
+   if(!validRecords(recs)||!validRecords(extra))throw Error('云端进度格式不兼容，请更新网页后重试。已暂停写入。');
+   return {missing:false,records:mergeRecords(recs,extra)};
   }
   return {ok:true};
  }
@@ -4219,8 +4569,8 @@ const cosSync=(()=>{
    if(validRecords(raw))return raw;
   }catch{}
   const recs={}, ts=Date.now(), nonce=getNonce();
-  for(const id of seedStars||[])if(id>=1&&id<=75)recs['s'+id]=[ts,nonce,1];
-  for(const id of seedLearned||[])if(id>=1&&id<=75)recs['m'+id]=[ts,nonce,2];
+  for(const id of seedStars||[])if(id>=1&&id<=cards.length)recs['s'+id]=[ts,nonce,1];
+  for(const id of seedLearned||[])if(id>=1&&id<=cards.length)recs['m'+id]=[ts,nonce,2];
   try{localStorage.setItem(REC_KEY,JSON.stringify(recs))}catch{}
   return recs;
  }
@@ -4238,7 +4588,7 @@ const cosSync=(()=>{
  }
 
  return {
-  DEFAULT_OBJ_KEY,getNonce,validRecords,mergeRecords,equalRecords,
+  DEFAULT_OBJ_KEY,getNonce,validRecords,mergeRecords,equalRecords,serialize,
   normalizeCfg,parsePayload,encodePayload,cosFetch,
   loadCfg,saveCfg,loadRecords,saveRecords,extractSets
  };
@@ -4247,7 +4597,10 @@ const cosSync=(()=>{
 const $=s=>document.querySelector(s);
 const modal=$('#modal'), query=$('#query'), main=$('#workspace');
 const sections=[...new Set(cards.map(c=>c.tag[1]))];
-const sectionNames=sections.map((s,i)=>['基本共源级 CS','共漏级 CD','共栅级 CG','源极负反馈共源级','共源共栅级','有源负载与输出摆幅','共源共栅偏置与摆幅','差分级有源负载','套筒式、折叠式与增益提升','增益变式与反推负载','NMOS 差分对','PMOS 差分对','大信号传输'][i]);
+const sectionNames=sections.map((s,i)=>['基本共源级 CS','共漏级 CD','共栅级 CG','源极负反馈共源级','共源共栅级','有源负载与输出摆幅','共源共栅偏置与摆幅','差分级有源负载','套筒式、折叠式与增益提升','增益变式与反推负载','NMOS 差分对','PMOS 差分对','大信号传输'][i]||s);
+$('#cardCount').textContent=cards.length+' 张记忆卡';
+$('#sectionCount').textContent=sections.length+' 个专题';
+$('#topicCount').textContent=topics.length+' 组对比';
 const views=[['compare','cols','公式对比'],['cards','cards','全部卡片'],['stars','star','我的收藏']];
 let topic=0,section=-1,mode='compare',hide=false,hideA=false,revealed=new Set(),pin=0,list=[],quiz=null,toastTimer;
 function notify(s){
@@ -4260,7 +4613,9 @@ let records=cosSync.loadRecords(read('stars',[]),read('learned',[]));
 let {stars,learned}=cosSync.extractSets(records);
 let syncCfg=cosSync.loadCfg(), syncState=syncCfg?'idle':'off', syncMsg='', lastSyncAt=0, syncInFlight=false, syncPending=false, syncTimer=null, syncDialogOpen=false, syncEditing=false;
 const nonce=cosSync.getNonce();
+let refreshOnClose=false,fitOnClose=false;
 function applyRecords(next){
+ if(modal.open)refreshOnClose=true;
  records=next;
  cosSync.saveRecords(records);
  const sets=cosSync.extractSets(records);
@@ -4310,7 +4665,7 @@ async function runSync({silent=false}={}){
    if(!modal.open)render();
   }
   if(remoteChanged){
-   await cosSync.cosFetch(syncCfg,'PUT',JSON.stringify({v:1,updatedAt:Date.now(),records:merged}));
+   await cosSync.cosFetch(syncCfg,'PUT',cosSync.serialize(merged));
   }
   syncState='ok';lastSyncAt=Date.now();syncMsg='';
   if(!silent)notify(localChanged?'同步完成，已合并云端进度':'已同步到腾讯云 COS');
@@ -4437,7 +4792,11 @@ function math(expr){
  if(!mathCache.has(expr))mathCache.set(expr,katex.renderToString(expr,{throwOnError:true,strict:'ignore',output:'htmlAndMathml'}));
  return mathCache.get(expr)
 }
-const rich=s=>s.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g).map(t=>t.startsWith('$')?'<span class="'+(t.startsWith('$$')?'blockmath':'inline')+'">'+math(t.replaceAll('$',''))+'</span>':t).join('');
+const rich=s=>s.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g).map(t=>{
+ if(!t.startsWith('$'))return t;
+ const block=t.startsWith('$$');
+ return '<span class="'+(block?'blockmath':'inline')+'">'+math((block?'\\displaystyle ':'')+t.replaceAll('$',''))+'</span>';
+}).join('');
 const formula=(expr)=>expr.split(';').map(e=>'<span class="eq">'+math(e)+'</span>').join('');
 function theme(dark){
  document.body.classList.toggle('dark',dark);
@@ -4451,8 +4810,8 @@ function star(id){
 }
 function normal(s){return s.toLowerCase().replace(/[\s{}\\_$，,·]/g,'')}
 function match(c,terms){
- const str=normal([c.id,...c.tag,c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol])].join(' '));
- return terms.every(t=>/^#\d+$/.test(t)?c.id===Number(t.slice(1)):/^\d+-\d+$/.test(t)?c.tag[2].replace('真题','').split('、').includes(t):str.includes(t))
+ const str=normal([c.id,...c.tag,c.q,c.a,...topics.filter(t=>t.rows.some(row=>row[0]===c.id)).flatMap(t=>[t.name,t.symbol,...(t.aliases||[])])].join(' '));
+ return terms.every(t=>/^#\d+$/.test(t)?c.id===Number(t.slice(1)):/^\d+-\d+$/.test(t)?c.tag[2].replace(/^(真题|习题)/,'').split('、').includes(t):str.includes(t))
 }
 function toggle(state,label){
  return '<button class="toggle" role="switch" aria-checked="'+state+'" data-toggle><span></span>'+label+'</button>'
@@ -4476,10 +4835,14 @@ function renderCompare(){
  const fixed=t.rows.find(r=>r[0]===pin);
  return '<div class="layout"><aside><div class="panel menu"><h3>对比专题</h3><div class="topics">'+topics.map((v,i)=>'<button class="topic '+v.color+(topic===i?' selected':'')+'" data-topic="'+i+'"><span class="symbol">'+math(v.symbol)+'</span><span>'+v.name+'</span>'+icon('right',15)+'</button>').join('')+'</div></div><div class="tip"><h4>'+icon('bulb',18)+'记忆提示</h4><p>'+t.tip+'</p><button data-detail="'+t.ref+'">查看相关卡片 '+icon('right',14)+'</button></div></aside>'+
  '<section class="panel sheet"><div class="bar"><h2>'+t.name+' <span class="titlemath">'+math(t.symbol)+'</span><span class="count">'+list.length+' 项</span></h2><div class="controls">'+toggle(hide,'遮住公式')+practice()+'</div></div>'+
+ (t.aliases?'<div class="compare-note">'+rich(t.tip)+'</div>':'')+
  (fixed?'<div class="fixed"><b>'+icon('pin',15)+fixed[1]+' · '+rich(fixed[2])+'</b><button class="icon" data-pin="'+pin+'" title="取消固定">'+icon('x')+'</button><div>'+formula(fixed[3])+'</div></div>':'')+
- '<div class="tablehead"><span>电路结构</span><span>计算公式</span><span>条件与要点</span><span>收藏</span></div><div class="rows">'+t.rows.map(tableRow).join('')+'</div><details class="mobiletip"><summary>记忆提示</summary>'+t.tip+'</details></section></div>'
+ '<div class="tablehead"><span>'+(t.head||'电路结构')+'</span><span>计算公式</span><span>条件与要点</span><span>收藏</span></div><div class="rows">'+t.rows.map(tableRow).join('')+'</div><details class="mobiletip"><summary>记忆提示</summary>'+t.tip+'</details></section></div>'
 }
-function source(c){return '<span class="source">#'+String(c.id).padStart(2,'0')+'<i></i>'+sectionNames[sections.indexOf(c.tag[1])]+'<i></i>'+c.tag[2].replace('真题','真题 ')+'</span>'}
+function source(c){
+ const refs=c.tag[2].replace(/^(真题|习题)/,'$1 ').replace(/\d+-\d+/g,v=>'<span style="white-space:nowrap">'+v+'</span>');
+ return '<span class="source">#'+String(c.id).padStart(2,'0')+'<i></i>'+sectionNames[sections.indexOf(c.tag[1])]+'<i></i>'+refs+'</span>'
+}
 function answer(c){return '<div class="answer">'+rich(c.a).replace('条件：','<br><span class="dim">条件</span>　')+'</div>'}
 function showCard(c){
  let seen=!hideA||revealed.has(c.id);
@@ -4492,11 +4855,14 @@ let weak=false;
 function renderCards(){
  const q=query.value.trim(), terms=q.split(/\s+/).map(normal);
  const base=cards.filter(c=> q?match(c,terms):mode!=='stars'||stars.has(c.id));
- const filtered=base.filter(c=>(section===-1||sections[section]===c.tag[1])&&(!weak||!learned.has(c.id)));
+ const extra=c=>c.tag[0]==='模集讲义补充';
+ const filtered=base.filter(c=>(section===-1||(section===-2?extra(c):sections[section]===c.tag[1]))&&(!weak||!learned.has(c.id)));
  list=filtered.map(c=>c.id);
  const options=sections.map((s,i)=>[i,sectionNames[i],base.filter(c=>c.tag[1]===s).length]).filter(x=>x[2]);
+ const extraCount=base.filter(extra).length;
+ if(extraCount)options.unshift([-2,'讲义补充 · 9 个专题',extraCount]);
  options.unshift([-1,'全部专题',base.length]);
- const shortcut=q?topics.findIndex(t=>[normal(t.symbol),t.name].includes(normal(q))):-1;
+ const shortcut=q?topics.findIndex(t=>[t.symbol,t.name,...(t.aliases||[])].some(s=>normal(s)===normal(q))):-1;
  return '<section class="panel library"><div class="bar"><h2>'+(q?'搜索结果':mode==='stars'?'我的收藏':'全部卡片')+'<span class="count">'+list.length+' 张</span></h2><div class="controls">'+toggle(hideA,'遮住答案')+(list.length?practice():'')+'</div></div><div class="filter"><select aria-label="筛选专题" id="filter">'+options.map(([i,name,n])=>'<option value="'+i+'" '+(section===i?'selected':'')+'>'+name+' ('+n+')</option>').join('')+'</select><label><input type="checkbox" id="weak" '+(weak?'checked':'')+'>只看未掌握</label><span class="progress">已掌握 '+base.filter(c=>learned.has(c.id)).length+' / '+base.length+'</span></div>'+
  (shortcut>=0?'<button class="shortcut" data-goto="'+shortcut+'">'+icon('cols',16)+' 查看「'+topics[shortcut].name+'」对比表 '+icon('right',16)+'</button>':'')+'</section>'+
  (list.length?'<div class="cardlist">'+filtered.map(showCard).join('')+'</div>':'<div class="empty panel">'+icon(q?'search':'cards',34)+'<h3>'+(weak?'没有符合条件的未掌握卡片':q?'没有找到相关卡片':section!==-1?'该专题暂无卡片':'还没有收藏')+'</h3><p>'+(q?'试试 Rout、共源级、2-8 或 #10':'点击星标即可把重点放到这里。')+'</p><button class="primary" data-nav="cards">查看全部卡片</button></div>')
@@ -4513,13 +4879,13 @@ function fit(){
  boxes.forEach((box,i)=>box.firstElementChild.style.fontSize=sizes[i])
 }
 function render(){
+ const menuScroll=$('aside')?.scrollTop||0;
  renderNav();
  const searching=!!query.value.trim();
  document.body.classList.toggle('searching',searching);
  $('.hero').hidden=searching;
  main.innerHTML=mode==='compare'&&!searching?renderCompare():renderCards();
- const active=$('.topic.selected');
- if(active)active.parentNode.scrollLeft=active.offsetLeft-14;
+ if(menuScroll&&$('aside'))$('aside').scrollTop=menuScroll;
  requestAnimationFrame(fit)
 }
 function navigate(key){
@@ -4607,7 +4973,13 @@ document.addEventListener('click',e=>{
 modal.addEventListener('click',e=>{
  if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}
 });
-modal.onclose=()=>{quiz=null;syncDialogOpen=false;syncEditing=false;modal.innerHTML='';render()};
+modal.onclose=()=>{
+ quiz=null;syncDialogOpen=false;syncEditing=false;modal.innerHTML='';
+ // A read-only glance at one diagram shouldn't reconstruct the whole library.
+ if(refreshOnClose)render();
+ else if(fitOnClose)requestAnimationFrame(fit);
+ refreshOnClose=fitOnClose=false;
+};
 main.onchange=e=>{
  if(e.target.id==='filter')section=+e.target.value;
  if(e.target.id==='weak')weak=e.target.checked;
@@ -4647,7 +5019,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWo
 $('.art').innerHTML=board();
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i,17));
 $('.logo').onclick=e=>{e.preventDefault();navigate('compare')};
-window.addEventListener('resize',()=>requestAnimationFrame(fit));
+window.addEventListener('resize',()=>{if(modal.open)fitOnClose=true;requestAnimationFrame(fit)});
 const up=$('.back-top');
 up.onclick=()=>scrollTo(0,0);
 window.addEventListener('scroll',()=>{up.hidden=scrollY<innerHeight*.85},{passive:true});
